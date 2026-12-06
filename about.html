@@ -130,7 +130,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:22px 0 4px}
 .tslides::-webkit-scrollbar{display:none}
 .tslide{flex:0 0 100%;min-width:0;scroll-snap-align:start}
 .tswrap+.tswrap .ttabs{margin-top:30px}
-/* 更新公告／規劃中 (home; data: Obsidian/Site/updates.md; user 2026-12-05 03:06) */
+/* 更新公告／規劃中 (home; data: Obsidian/Site/sw/updates.md; user 2026-12-05 03:06) */
 .news{margin:0}   /* no card: rows on the page background, thin grey lines between them (user 2026-12-05 11:41) */
 .news ul{margin:0;padding:0;list-style:none}
 .news li{display:flex;align-items:baseline;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
@@ -223,7 +223,7 @@ gtag('config', 'G-WNYNTFESS9');
 <main id="main"><div class="wrap" id="content"></div></main>
 </div>
 <script>
-const D = {"title":"歷年試題彙總","beta":true,"subjects":[{"id":"practice","name":"社工實務與直接服務","has":true},{"id":"policy","name":"社福政策及法規","has":true},{"id":"sw","name":"社會工作概論","has":true},{"id":"hbse","name":"人類行為與社會環境","has":true},{"id":"research","name":"研究方法","has":false}],"years":[115,114,113,112],"updated":"05-12-2026","kind":"about","updates":{"news":[{"t":"2026-12-05T03:07:00-05:00","type":"功能","text":"新增隨機測驗功能"},{"t":"2026-12-04T13:37:00-05:00","type":"功能","text":"新增政策動向及修法動向"},{"t":"2026-12-04T12:04:00-05:00","type":"維護","text":"分類修正"}],"plan":["新增社會工作研究法題目","新增行政法題目","新增社會學題目"]}};
+const D = {"title":"歷年試題彙總","beta":true,"subjects":[{"id":"practice","name":"社工實務與直接服務","has":true},{"id":"policy","name":"社福政策及法規","has":true},{"id":"sw","name":"社會工作概論","has":true},{"id":"hbse","name":"人類行為與社會環境","has":true},{"id":"research","name":"研究方法","has":false}],"years":[115,114,113,112],"updated":"06-12-2026","kind":"about","updates":{"news":[{"t":"2026-12-05T03:07:00-05:00","type":"功能","text":"新增隨機測驗功能"},{"t":"2026-12-04T13:37:00-05:00","type":"功能","text":"新增政策動向及修法動向"},{"t":"2026-12-04T12:04:00-05:00","type":"維護","text":"分類修正"}],"plan":["新增社會工作研究法題目","新增行政法題目","新增社會學題目"]}};
 const PER_PAGE = 12;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // display only: a space between Chinese and Latin letters in names and aliases (not in exam text, not next to digits; user 2026-12-02 22:38)
@@ -319,7 +319,7 @@ function trendSync(el){   // swipe or tab: mark the tab; the height stays at the
   el.closest('.tswrap').querySelectorAll('.ttabs button').forEach((b, k) => b.classList.toggle('on', k === i));
   el.style.height = Math.max(...[...el.children].map(c => c.offsetHeight)) + 'px';
 }
-/* ---------- 更新公告／規劃中 (home; Obsidian/Site/updates.md; user 2026-12-05 03:06) ---------- */
+/* ---------- 更新公告／規劃中 (home; Obsidian/Site/sw/updates.md; user 2026-12-05 03:06) ---------- */
 function ago(iso){   // 幾分鐘前、幾小時前、幾日前、幾週前; older than 4 weeks: the date
   const t = new Date(iso), m = (Date.now() - t) / 60000;
   if (m < 60) return Math.max(1, Math.floor(m)) + ' 分鐘前';

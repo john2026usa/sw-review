@@ -130,7 +130,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:22px 0 4px}
 .tslides::-webkit-scrollbar{display:none}
 .tslide{flex:0 0 100%;min-width:0;scroll-snap-align:start}
 .tswrap+.tswrap .ttabs{margin-top:30px}
-/* 更新公告／規劃中 (home; data: Obsidian/Site/updates.md; user 2026-12-05 03:06) */
+/* 更新公告／規劃中 (home; data: Obsidian/Site/sw/updates.md; user 2026-12-05 03:06) */
 .news{margin:0}   /* no card: rows on the page background, thin grey lines between them (user 2026-12-05 11:41) */
 .news ul{margin:0;padding:0;list-style:none}
 .news li{display:flex;align-items:baseline;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
@@ -319,7 +319,7 @@ function trendSync(el){   // swipe or tab: mark the tab; the height stays at the
   el.closest('.tswrap').querySelectorAll('.ttabs button').forEach((b, k) => b.classList.toggle('on', k === i));
   el.style.height = Math.max(...[...el.children].map(c => c.offsetHeight)) + 'px';
 }
-/* ---------- 更新公告／規劃中 (home; Obsidian/Site/updates.md; user 2026-12-05 03:06) ---------- */
+/* ---------- 更新公告／規劃中 (home; Obsidian/Site/sw/updates.md; user 2026-12-05 03:06) ---------- */
 function ago(iso){   // 幾分鐘前、幾小時前、幾日前、幾週前; older than 4 weeks: the date
   const t = new Date(iso), m = (Date.now() - t) / 60000;
   if (m < 60) return Math.max(1, Math.floor(m)) + ' 分鐘前';

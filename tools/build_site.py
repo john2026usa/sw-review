@@ -200,10 +200,10 @@ def read_trends(hitems):
     if not any(g['cards'] for g in groups): return None
     return {'updated': f'{upd.group(3)}-{upd.group(2)}-{upd.group(1)}' if upd else '', 'groups': groups}
 
-UPDATES = os.path.join(os.path.dirname(SW), 'Site', 'updates.md')   # 更新／排期 on the 關於我們 page (user 2026-12-05 03:06; moved from 主頁 11:29)
+UPDATES = os.path.join(os.path.dirname(SW), 'Site', 'sw', 'updates.md')   # 更新／排期 on the 關於我們 page (user 2026-12-05 03:06; moved from 主頁 11:29)
 def read_updates():
     """Home-page 更新公告 (latest 3; line: - YYYY-MM-DD HH:MM | 類型 | 說明, US Eastern time) and 規劃中 (one item per line)
-    from Obsidian/Site/updates.md. Only major site updates go there (rules in that file)."""
+    from Obsidian/Site/sw/updates.md. Only major site updates go there (rules in that file)."""
     if not os.path.exists(UPDATES): return None
     from zoneinfo import ZoneInfo
     news, plan, sec = [], [], None
