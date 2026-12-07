@@ -37,7 +37,7 @@ except ImportError:
 
 NOTES = os.path.join(SW, 'output', '概念筆記')
 LAWS = os.path.join(SW, 'output', '福利法規')
-TITLE = '歷年試題彙總'   # renamed by user 2026-12-02 23:53; header shows a beta badge (BETA)
+TITLE = '社工登科'   # renamed from 歷年試題彙總 by user 2026-12-07 (before: 社工師歷屆試題複習, 2026-12-02 23:53); header shows a beta badge (BETA)
 BETA = True
 # (page id, page name, exam-paper folder or None)
 # The order here is the order of the subject bar, the overview cards and the year table.
@@ -200,7 +200,7 @@ def read_trends(hitems):
     if not any(g['cards'] for g in groups): return None
     return {'updated': f'{upd.group(3)}-{upd.group(2)}-{upd.group(1)}' if upd else '', 'groups': groups}
 
-UPDATES = os.path.join(os.path.dirname(SW), 'Site', 'sw', 'updates.md')   # 更新／排期 on the 關於我們 page (user 2026-12-05 03:06; moved from 主頁 11:29)
+UPDATES = os.path.join(os.path.dirname(SW), 'Site', 'sw', 'updates.md')   # 更新／排期 on the 關於 page (user 2026-12-05 03:06; moved from 主頁 11:29)
 def read_updates():
     """Home-page 更新公告 (latest 3; line: - YYYY-MM-DD HH:MM | 類型 | 說明, US Eastern time) and 規劃中 (one item per line)
     from Obsidian/Site/sw/updates.md. Only major site updates go there (rules in that file)."""
@@ -216,7 +216,7 @@ def read_updates():
             news.append({'t': t.isoformat(), 'type': m.group(2), 'text': m.group(3).strip()})
         elif sec == 'plan': plan.append(l[2:].strip())
     news.sort(key=lambda x: x['t'], reverse=True)
-    return {'news': news[:3], 'plan': plan} if news or plan else None
+    return {'news': news[:3], 'plan': plan[:3]} if news or plan else None
 
 def load_answers():
     """tag text -> answer line for MC questions with a checked answer (concept.answer_raw: answer md + original
@@ -275,7 +275,7 @@ def main():
             h['cnt'].update({k: v for k, v in meta(it).items() if (k in SPLIT_PAGES) == split})
     home = dict(common, kind='home', allq=allq, papers=papers, items=list(hitems.values()), trends=read_trends(hitems))
     write(out, 'index.html', TITLE, home)
-    write(out, 'about.html', '關於我們｜' + TITLE, dict(common, kind='about', updates=read_updates()))   # user 2026-12-05 11:29
+    write(out, 'about.html', '關於｜' + TITLE, dict(common, kind='about', updates=read_updates()))   # user 2026-12-05 11:29
     report = []
     for sid, sname, folder in SUBJECTS:
         page_items = []
