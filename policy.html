@@ -121,17 +121,38 @@ h2{font-size:18px;margin:36px 0 14px;padding-bottom:6px;border-bottom:2px solid 
 .qzconfirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft);font-size:14px}
 .qzconfirm[hidden]{display:none}
 .qx{position:relative}
-.flagbtn{position:absolute;top:10px;right:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:1px 12px;font:inherit;font-size:13px;cursor:pointer}
-.flagbtn.on{background:var(--flag);border-color:var(--flag);color:#fff}
+.flagbtn{position:absolute;top:8px;right:10px;border:0;background:none;color:var(--muted);padding:2px;line-height:0;cursor:pointer}
+.flagbtn svg path{fill:none}
+.flagbtn:hover{color:var(--flag)}
+.flagbtn.on{color:var(--flag)}
+.flagbtn.on svg path{fill:currentColor}
 .opts.xq li{cursor:pointer;border-radius:6px}
 .opts.xq li:hover{background:var(--tag)}
 .opts.xq li.sel{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.qzintro{margin:18px 0;padding:16px 22px;border:1px solid var(--line);border-radius:12px;background:var(--panel);max-width:560px}
-.qzintro h2{margin-top:0}
-.qzintro li{margin:6px 0}
+.qzmodes{display:flex;flex-direction:column;gap:16px;max-width:720px;margin:18px 0}
+.qzcard{padding:16px 22px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.qzcard h2{margin-top:0}
+.qzsub{font-size:13px;color:var(--muted);margin:-4px 0 4px}
+.qzcard li{margin:6px 0}
+.qpstatus{font-size:14px;color:var(--ink);margin:10px 0 6px;font-weight:600}
+.qpsearch{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;padding:6px 10px;margin-bottom:8px}
+.qpsel{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;align-items:center;margin-bottom:6px}
+.qphint{font-size:13px;color:var(--muted)}
+.qpgroups{max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:0 10px}
+.qpcat{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;padding:8px 2px;cursor:pointer;text-align:left}
+.qpcat .arrow{display:inline-block;margin-right:6px;color:var(--muted);transition:transform .15s}
+.qpcat.open .arrow{transform:rotate(90deg)}
+.qpcat .n{color:var(--muted);font-size:13px}
+.qpn{margin-left:8px;background:var(--accent);color:#fff;border-radius:999px;font-size:12px;padding:0 7px}
+.qppills{display:flex;flex-wrap:wrap;gap:6px;padding:8px 2px 10px;border-bottom:1px solid var(--line)}
+.qppill{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:2px 12px;font:inherit;font-size:13px;cursor:pointer}
+.qppill small{margin-left:6px;color:var(--muted)}
+.qppill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.qppill.on small{color:#fff}
+.qppill:disabled{opacity:.4;cursor:default}
 .qzmeta{font-size:14px;color:var(--muted);margin:-8px 0 14px}
 .rvtag{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;margin:0 6px 4px 0;background:var(--tag);color:var(--muted)}
-.rvtag.fl{color:var(--flag)}
+.rvtag.fl{color:var(--flag);padding:0 6px;vertical-align:-2px}
 .qzrest summary{cursor:pointer;margin:18px 0 12px;color:var(--muted)}
 .score{font-size:15px;color:var(--muted);margin:18px 0}
 .score b{font-size:32px;color:var(--ink);margin:0 4px;font-variant-numeric:tabular-nums}
@@ -368,20 +389,20 @@ function updatesHTML(){   // 更新 / 排期 as swipeable tabs like 政策動向
 }
 // 關於 page text: user's draft of 2026-12-07 (更新/排期 on top; 查詢及建議 and 支持本站 left empty for now; 侵權通知 held back until a contact exists)
 const FAQ = [
-  ['社工登科網站是免費的嗎？', '本站網頁服務由 GitHub Pages 代管，依照 GitHub 使用者政策不得以營利為主要目的，本站提供的資訊均是開放且免費。目前暫無置入廣告的規劃。'],
+  ['社工登科網站是免費的嗎？', '社工登科提供的資訊均是開放且免費。目前暫無置入廣告的規劃。'],
   ['我需要為了準備考試報名補習班課程或購買教材嗎？', '決定投入備考是一件不容易的事，除了花時間更要花費大量金錢。坊間補習班的教材都是以國家考試題目為基礎撰寫，能否上榜最終關鍵都是仰賴考生勤練習考古題。如果你打算花錢在補習上，不妨先完成本站的題目，再決定是否要花這筆錢。不過當你完成本站所有題目時，相信你也不需要補習資源了。'],
-  ['只做考古題有用嗎？', '命題委員製作試卷測驗題時，都是取用考選部內部題庫。雖然考選部平均每3年會邀集學者檢討題庫做出更新，但是社工考科除了社福法規修正外，關於理論及概念只會不斷重複出題，沒有太大差異。申論題無法靠刷題訓練，不過可以從某些概念在測驗題出現的頻率，作為準備方向參考。'],
+  ['只做考古題有用嗎？', '命題委員製作試卷測驗題時，是取用考選部的內部題庫。考選部平均每3年會邀集學者檢討題庫做出更新，不過社工類科除了社福法規修正外，關於理論及概念只會不斷重複出題，沒有太大差異。申論題不像測驗題可以靠大量刷題，不過可以從某概念或理論在測驗題出現的頻率，作為準備方向的判斷。'],
   ['網站多久更新一次？', '看心情。遇到國家考試期程，等考試結束後，考選部開放試題下載後會儘速補充新題目，最遲不超過考試結束一個月。如有網站維護、重要政策或社福法規異動，會適時更新。'],
   ['申論題會提供擬答嗎？', '暫無此計畫。'],
 ];
 const PRIVACY = '社工登科為靜態網站，不提供註冊、登入、留言或表單功能，不要求也不蒐集姓名、email 等可直接識別身分的資料。為了解考生對網站使用情形，並改善網站使用體驗，我們使用 Google Analytics 統計瀏覽次數、瀏覽頁面、裝置與瀏覽器類型等資訊。Google 會因此在瀏覽器設定 cookie；本網不會嘗試以這些資料識別個別使用者。不希望被統計時，可以在瀏覽器關閉或封鎖 cookie，或安裝 Google 提供的 <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics 停用外掛程式</a>。本網由 GitHub Pages 代管，GitHub 依其隱私政策可能記錄訪客的 IP 位址等伺服器日誌，本網無法取得這些紀錄。';
 const COPYRIGHT = [
-  '本站收錄的考題來自考選部公開之歷年考試試題。依《著作權法》第 9 條第 1 項第 5 款，依法令舉行之各類考試試題及其備用試題不得為著作權之標的。本站依考選部公布之答案整理測驗題解答，更正答案者另行標註。',
+  '社工登科收錄的考題來自考選部公開之歷年考試試題。依《著作權法》第 9 條第 1 項第 5 款，依法令舉行之各類考試試題及其備用試題不得為著作權之標的。本站依考選部公布之答案整理測驗題解答，更正答案者另行標註。',
   '概念筆記、分類架構、題目歸類、考點與年度趨勢統計、社會趨勢整理，以及網站的版面設計與程式，為本站編輯整理之成果，著作權屬本站所有。',
   '社會趨勢區塊引用之新聞報導與政策文件，其著作權屬原作者或原發布單位；本站僅以摘要方式整理並註明出處，如需完整內容，請至原出處閱讀。法規條文依全國法規資料庫整理，法規本身不受著作權保護。',
   '歡迎個人非商業之學習、研究使用，並請註明出處「社工登科」。未經書面同意，請勿將本站整理之筆記、分類與統計內容大量重製、轉載、販售或用於商業用途。',
 ];
-const DISCLAIMER = '本站為個人建置之考試複習資源，與考選部、考試院及任何政府機關無隸屬或合作關係。本站已盡力校對，但試題轉檔、解答、歸類、法規與統計仍可能有疏漏或過時，正式應考請以考選部公告之試題、答案與現行法規為準。法規及政策內容有更新日期限制，修法後請以全國法規資料庫公布之最新條文為準。本站連結之外部網站，內容由該網站負責，本站不負擔任何責任。本站為測試版（beta），內容與功能可能隨時調整、暫停或終止，恕不另行通知。';
+const DISCLAIMER = '社工登科為個人建置之考試複習資源，與考選部、考試院及任何政府機關無隸屬或合作關係。本站已盡力校對，但試題轉檔、解答、歸類、法規與統計仍可能有疏漏或過時，正式應考請以考選部公告之試題、答案與現行法規為準。法規及政策內容有更新日期限制，修法後請以全國法規資料庫公布之最新條文為準。本站連結之外部網站，內容由該網站負責，本站不負擔任何責任。本站為測試版（beta），內容與功能可能隨時調整、暫停或終止，恕不另行通知。';
 function aboutPage(){   // order (user 2026-12-07): 更新／排期 → 關於本站 → 常見問題 → 查詢及建議 → 支持本站 → 隱私聲明 → 版權聲明 → 免責聲明; no page title
   content.innerHTML = `<div class="home">${updatesHTML()}
   <h2>關於本站</h2><div class="about"><p>社工登科為開源題庫專案，自考選部網站考畢試題查詢平台收錄考試類科包括但不限於社工師、公職社工師與社會行政的題目，部分考試如軍職轉任、司法家事調查官或觀護人有相關科目亦會收錄。考試題目按概念分類，打破考試等級、不同年度及領域的界線，幫助考生迅速掌握概念不同命題的視角。</p></div>
@@ -505,7 +526,7 @@ function hotTable(){
   const groups = D.cur==='policy' ? [['主題與概念', rowsOf(['主題','概念'], 4)], ['法規', rowsOf(['法規'], 4)]]
                                   : [['', rowsOf(['主題','概念','法規'], 8)]];
   if (!groups.some(g=>g[1].length)) return '';
-  let h = `<h2>近5年考試趨勢</h2><div class="tscroll"><table class="years"><thead><tr><th>${D.items.some(n=>n.sec==='法規')?'主題／概念／法規':'主題／概念'}</th>${years.map(y=>`<th>${y}年</th>`).join('')}<th>合計</th></tr></thead><tbody>`;
+  let h = `<h2>近5年考試趨勢</h2><div class="tscroll"><table class="years"><thead><tr><th>熱門考點</th>${years.map(y=>`<th>${y}年</th>`).join('')}<th>合計</th></tr></thead><tbody>`;
   for (const [label, rows] of groups){
     if (!rows.length) continue;
     if (label) h += `<tr class="grp"><td colspan="${years.length+2}">${label}</td></tr>`;
@@ -532,6 +553,29 @@ function qzLoad(){
 }
 const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 const qzLeft = () => Math.max(0, Math.ceil((QZ.end - Date.now()) / 1000));
+const QQ = 3, QPER = 5;   // 牛刀小試: 3 concepts, 5 questions from each (user 2026-12-07)
+let QP = [], QPq = '';    // picked concept names, search text
+const QPOpen = new Set();
+const qzRight = () => QZ.list.filter((s, k) => { const pk = QZ.ans[k], ks = ansKeys(D.ans[s]); return pk && (!ks.length || ks.includes(pk)); }).length;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function qpRender(){   // concept picker: chosen chips on top, then 類別 groups (closed by default, open while searching) holding the concept pills
+  const box = $('qpbox'); if (!box) return;
+  const full = QP.length >= QQ, qy = QPq.trim().toLowerCase();
+  const all = D.items.map(n => ({n, k: new Set(n.mcs.filter(answered).map(x => x.src)).size})).filter(o => o.k);
+  let h = '<div class="qpsel">' + (QP.length ? QP.map(n => `<button class="qppill on" data-qpick="${esc(n)}">${nm(n)} ✕</button>`).join('') : '<span class="qphint">尚未選擇</span>') + '</div><div class="qpgroups">';
+  for (const c of D.cats){
+    let os = all.filter(o => o.n.cat === c);
+    if (qy) os = os.filter(o => (o.n.name + ' ' + o.n.aliases.join(' ')).toLowerCase().includes(qy));
+    if (!os.length) continue;
+    const open = qy || QPOpen.has(c), nsel = os.filter(o => QP.includes(o.n.name)).length;
+    h += `<button class="qpcat${open ? ' open' : ''}" data-qpcat="${esc(c)}"><span><span class="arrow">▸</span>${esc(D.items.find(n => n.cat === c).label)}${nsel ? `<b class="qpn">${nsel}</b>` : ''}</span><span class="n">${os.length}</span></button>`;
+    if (open) h += '<div class="qppills">' + os.map(o => { const on = QP.includes(o.n.name);
+      return `<button class="qppill${on ? ' on' : ''}" data-qpick="${esc(o.n.name)}" ${full && !on ? 'disabled' : ''}>${nm(o.n.name)}<small>${o.k}</small></button>`; }).join('') + '</div>';
+  }
+  box.innerHTML = h + '</div>';
+  $('qpstatus').textContent = `請選擇 ${QQ} 個概念（已選 ${QP.length} / ${QQ}）`;
+  $('qquickgo').disabled = QP.length < QQ;
+}
 function quizBtn(k){
   if (!k) return '';
   qzLoad();
@@ -539,7 +583,7 @@ function quizBtn(k){
   return `<div class="qzrow"><button class="qzbtn" data-qz="1">隨機出題</button>${going ? '<button class="qzbtn ghost" data-qresume="1">繼續上次測驗</button>' : ''}</div>`;
 }
 function qx(x, i, pick, flag){   // one question card in the exam: options are selectable, nothing is marked until submit
-  return `<div class="q qx">${x.src ? `<span class="src ${x.t}">${esc(x.src)}</span>` : ''}<button class="flagbtn${flag ? ' on' : ''}" data-qflag="1">${flag ? '⚑ 已標記' : '⚑ 標記'}</button>`
+  return `<div class="q qx">${x.src ? `<span class="src ${x.t}">${esc(x.src)}</span>` : ''}<button class="flagbtn${flag ? ' on' : ''}" data-qflag="1" title="標記" aria-label="標記"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>`
     + `<div class="stem"><b>${i}.</b>${esc(x.q)}</div><ul class="opts xq">`
     + x.opts.map(o => `<li data-k="${esc(o[0])}"${o[0] === pick ? ' class="sel"' : ''}>${esc(o)}</li>`).join('') + '</ul></div>';
 }
@@ -549,7 +593,7 @@ function qzRefresh(){   // after a pick or a flag: update in place, no re-render
   content.querySelectorAll('.opts.xq li').forEach(li => li.classList.toggle('sel', li.dataset.k === QZ.ans[k]));
   const g = $('qzgrid'); if (g) g.innerHTML = qzGrid();
   const d = $('qzdone'); if (d) d.textContent = `已答 ${Object.keys(QZ.ans).length} / ${QZ.list.length}`;
-  const f = content.querySelector('.flagbtn'); if (f){ f.classList.toggle('on', !!QZ.flag[k]); f.textContent = QZ.flag[k] ? '⚑ 已標記' : '⚑ 標記'; }
+  const f = content.querySelector('.flagbtn'); if (f) f.classList.toggle('on', !!QZ.flag[k]);
 }
 function qzSubmit(auto){
   QZ.stage = 'done'; QZ.sub = Math.min(Date.now(), QZ.end); QZ.auto = !!auto; qzSave(); quiz();
@@ -558,24 +602,38 @@ function quiz(){
   clearInterval(QT); qzLoad();
   const pool = quizPool(), byS = new Map(pool.map(x => [x.src, x]));
   if (QZ && (QZ.sid !== D.cur || !QZ.list || QZ.list.some(s => !byS.has(s)))) qzClear();   // stale or from another build
-  let h = `<div class="title">隨機測驗</div><div class="meta">${esc(D.name)}</div>`;
-  document.title = '隨機測驗｜' + D.name;
+  const ttl = QZ && QZ.mode === 'quick' ? '牛刀小試' : '隨機測驗';
+  let h = `<div class="title">${ttl}</div><div class="meta">${esc(D.name)}</div>`;
+  document.title = ttl + '｜' + D.name;
   if (!pool.length){ content.innerHTML = h + '<p class="none">（本科目沒有可出題的測驗題）</p>'; main.scrollTop = 0; return; }
-  if (!QZ){   // intro page: the exam starts (and the clock runs) only after the button
+  if (!QZ){   // mode page (user 2026-12-07): 模擬考試 or 牛刀小試; nothing starts (no clock) until a start button
     const N = Math.min(QN, pool.length);
-    h += `<div class="qzintro"><h2>測驗說明</h2><ol><li>自本科目隨機抽取${N}題測驗題</li><li>限時${QMIN}分鐘，逾時將自動送出</li><li>作答期間可以修改答案，提交後自動顯示結果</li></ol>`
-      + '<div class="qzbar"><button class="qzbtn" data-qstart="1">開始作答</button><button class="qzbtn ghost" data-qexit="1">返回</button></div></div>';
-    content.innerHTML = h; main.scrollTop = 0; return;
+    h += `<div class="qzmodes"><section class="qzcard"><h2>模擬考試</h2><div class="qzsub">操作說明</div><ol><li>由系統隨機抽取本科目${N}題測驗題</li><li>限時${QMIN}分鐘，逾時將自動送出</li><li>作答期間可以修改答案，提交後自動顯示結果</li></ol>`
+      + '<div class="qzbar"><button class="qzbtn" data-qstart="1">開始作答</button></div></section>'
+      + `<section class="qzcard"><h2>牛刀小試</h2><div class="qzsub">操作說明</div><ol><li>自行選擇要測驗的${QQ}個概念</li><li>不限時</li><li>點擊選項即顯示對錯，無法修改答案</li></ol>`
+      + `<div class="qpstatus" id="qpstatus"></div><input id="qpsearch" class="qpsearch" type="search" placeholder="搜尋概念" value="${esc(QPq)}"><div id="qpbox"></div>`
+      + '<div class="qzbar"><button class="qzbtn" data-qquick="1" id="qquickgo" disabled>開始作答</button></div></section></div>'
+      + '<div class="qzbar"><button class="qzbtn ghost" data-qexit="1">返回</button></div>';
+    content.innerHTML = h; main.scrollTop = 0; qpRender(); return;
   }
   const N = QZ.list.length;
+  if (QZ.mode === 'quick' && QZ.stage === 'run'){   // 牛刀小試: answer shows at once and is locked, no clock
+    const i = QZ.i, x = byS.get(QZ.list[i]);
+    h = `<div class="title">牛刀小試</div><div class="meta">${esc(D.name)}・${QZ.names.map(esc).join('、')}</div>`
+      + `<div class="qzhead"><span>第 ${i + 1} / ${N} 題</span><span id="qzright">答對 ${qzRight()} 題</span></div>`
+      + `<div class="qzbar"><button class="qzbtn" data-qnext="1">${i + 1 < N ? '下一題 ›' : '看結果'}</button></div>` + q(x, i + 1, true, true);
+    content.innerHTML = h; main.scrollTop = 0;
+    const pk = QZ.ans[i]; if (pk){ const qd = content.querySelector('.q'); mark(qd, [...qd.querySelectorAll('.opts li')].find(li => li.dataset.k === pk)); }
+    return;
+  }
   if (QZ.stage === 'run'){
     if (qzLeft() <= 0){ qzSubmit(true); return; }
     const i = QZ.i, x = byS.get(QZ.list[i]);
     h += `<div class="qzhead"><span>第 ${i + 1} / ${N} 題</span><span class="qztimer${qzLeft() <= 300 ? ' low' : ''}" id="qztimer">${mmss(qzLeft())}</span><span id="qzdone">已答 ${Object.keys(QZ.ans).length} / ${N}</span></div>`;
-    h += `<div class="qzgrid" id="qzgrid">${qzGrid()}</div>`;
+    h += qx(x, i + 1, QZ.ans[i], QZ.flag[i]);
     h += `<div class="qzbar"><button class="qzbtn ghost" data-qgo="${i - 1}" ${i ? '' : 'disabled'}>‹ 上一題</button>`
       + (i + 1 < N ? `<button class="qzbtn" data-qgo="${i + 1}">下一題 ›</button>` : '<button class="qzbtn" data-qsubmit="1">提交</button>') + '</div>';   // 提交 only on the last question
-    h += '<div class="qzconfirm" id="qzconfirm" hidden></div>' + qx(x, i + 1, QZ.ans[i], QZ.flag[i]);
+    h += '<div class="qzconfirm" id="qzconfirm" hidden></div>' + `<div class="qzgrid" id="qzgrid">${qzGrid()}</div>`;
     content.innerHTML = h; main.scrollTop = 0;
     QT = setInterval(() => {
       if (!QZ || QZ.stage !== 'run' || !S.qz){ clearInterval(QT); return; }
@@ -588,10 +646,10 @@ function quiz(){
   const rows = QZ.list.map((s, k) => { const ks = ansKeys(D.ans[s]), pk = QZ.ans[k];
     return {k, x: byS.get(s), blank: !pk, ok: !ks.length || (!!pk && ks.includes(pk))}; });   // 一律給分 counts as right
   const right = rows.filter(r => r.ok).length, blank = rows.filter(r => r.blank).length;
-  const used = Math.round((QZ.sub - (QZ.end - QMIN * 60000)) / 1000);
-  const rv = r => `<div data-ri="${r.k}">${r.blank ? '<span class="rvtag">未作答</span>' : ''}${QZ.flag[r.k] ? '<span class="rvtag fl">⚑ 已標記</span>' : ''}${q(r.x, r.k + 1, true, true)}</div>`;
+  const used = QZ.mode === 'quick' ? 0 : Math.round((QZ.sub - (QZ.end - QMIN * 60000)) / 1000);
+  const rv = r => `<div data-ri="${r.k}">${r.blank ? '<span class="rvtag">未作答</span>' : ''}${QZ.flag[r.k] ? '<span class="rvtag fl" title="已標記"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>' : ''}${q(r.x, r.k + 1, true, true)}</div>`;
   const wrong = rows.filter(r => !r.ok), flagged = rows.filter(r => r.ok && QZ.flag[r.k]), rest = rows.filter(r => r.ok && !QZ.flag[r.k]);
-  h += `<div class="score">答對<b>${right}</b>/ ${N} 題</div><div class="qzmeta">未作答 ${blank} 題・用時 ${mmss(used)}${QZ.auto ? '（時間到，已自動送出）' : ''}</div>`
+  h += `<div class="score">答對<b>${right}</b>/ ${N} 題</div><div class="qzmeta">未作答 ${blank} 題${QZ.mode === 'quick' ? '' : '・用時 ' + mmss(used) + (QZ.auto ? '（時間到，已自動送出）' : '')}</div>`
     + '<div class="qzbar"><button class="qzbtn" data-qz="1">再來一次</button><button class="qzbtn ghost" data-qexit="1">返回</button></div>';
   if (wrong.length) h += `<h2>答錯與未作答的題目（${wrong.length}）</h2>` + wrong.map(rv).join('');
   if (flagged.length) h += `<h2>已標記的題目（${flagged.length}）</h2>` + flagged.map(rv).join('');
@@ -644,6 +702,7 @@ function show(){
   document.title = sp(n.name) + '｜' + D.name;
 }
 if (HOME || ABOUT || EMPTY) document.body.classList.add('nonav');
+document.addEventListener('input', e => { if (e.target.id === 'qpsearch'){ QPq = e.target.value; qpRender(); } });
 document.addEventListener('click', e => {
   const ab = e.target.closest('.ansbtn');
   if (ab){
@@ -653,7 +712,25 @@ document.addEventListener('click', e => {
     return;
   }
   const li = e.target.closest('.opts.quiz:not(.done) li');
-  if (li){ mark(li.closest('.q'), li); return; }   // concept pages: tap an option to see the answer
+  if (li){
+    mark(li.closest('.q'), li);   // concept pages and 牛刀小試: tap an option to see the answer
+    if (S.qz && QZ && QZ.mode === 'quick' && QZ.stage === 'run'){ QZ.ans[QZ.i] = li.dataset.k; qzSave(); const r = $('qzright'); if (r) r.textContent = `答對 ${qzRight()} 題`; }
+    return;
+  }
+  if (S.qz && QZ && QZ.mode === 'quick' && QZ.stage === 'run' && e.target.closest('[data-qnext]')){
+    QZ.i++; if (QZ.i >= QZ.list.length) QZ.stage = 'done'; qzSave(); quiz(); return;
+  }
+  const pk1 = e.target.closest('[data-qpick]');
+  if (pk1){ const n = pk1.dataset.qpick, i = QP.indexOf(n); if (i >= 0) QP.splice(i, 1); else if (QP.length < QQ) QP.push(n); qpRender(); return; }
+  const pc = e.target.closest('[data-qpcat]');
+  if (pc){ const c = pc.dataset.qpcat; QPOpen.has(c) ? QPOpen.delete(c) : QPOpen.add(c); qpRender(); return; }
+  if (e.target.closest('[data-qquick]')){
+    if (QP.length < QQ) return;
+    const seen = new Set(), list = [];
+    for (const nme of QP){ let k = 0;
+      for (const x of shuffle(D.items.find(n => n.name === nme).mcs.filter(answered))){ if (k >= QPER) break; if (seen.has(x.src)) continue; seen.add(x.src); list.push(x.src); k++; } }
+    QZ = {sid: D.cur, mode: 'quick', stage: 'run', names: QP.slice(), list: shuffle(list), ans: {}, flag: {}, i: 0}; qzSave(); quiz(); return;
+  }
   if (S.qz && QZ && QZ.stage === 'run'){   // exam mode
     const xo = e.target.closest('.opts.xq li');
     if (xo){ const k = xo.dataset.k; if (QZ.ans[QZ.i] === k) delete QZ.ans[QZ.i]; else QZ.ans[QZ.i] = k; qzSave(); qzRefresh(); return; }
@@ -670,7 +747,7 @@ document.addEventListener('click', e => {
   }
   if (e.target.closest('[data-qstart]')){
     const p = quizPool(); for (let i = p.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
-    QZ = {sid: D.cur, stage: 'run', list: p.slice(0, QN).map(x => x.src), ans: {}, flag: {}, i: 0, end: Date.now() + QMIN * 60000}; qzSave(); quiz(); return;
+    QZ = {sid: D.cur, mode: 'exam', stage: 'run', list: p.slice(0, QN).map(x => x.src), ans: {}, flag: {}, i: 0, end: Date.now() + QMIN * 60000}; qzSave(); quiz(); return;
   }
   if (e.target.closest('[data-qresume]')){ go({qz:1}); return; }
   if (e.target.closest('[data-qz]')){ qzClear(); if (S.qz) quiz(); else go({qz:1}); return; }
