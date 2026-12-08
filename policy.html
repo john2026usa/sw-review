@@ -134,8 +134,19 @@ h2{font-size:18px;margin:36px 0 14px;padding-bottom:6px;border-bottom:2px solid 
 .qzcard h2{margin-top:0}
 .qzsub{font-size:13px;color:var(--muted);margin:-4px 0 4px}
 .qzcard li{margin:6px 0}
-.qpstatus{font-size:14px;color:var(--ink);margin:10px 0 6px;font-weight:600}
-.qpsearch{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;padding:6px 10px;margin-bottom:8px}
+.qprow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:12px 0 8px}
+.qpstatus{font-size:14px;color:var(--ink);font-weight:600}
+.qpsearchwrap{position:relative}
+.qzcard .qzbar{margin-top:18px}
+.qpsearch{width:200px;max-width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;padding:5px 10px}
+.qpsug{position:absolute;right:0;top:calc(100% + 4px);z-index:20;width:300px;max-width:calc(100vw - 48px);max-height:296px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 6px 20px rgba(0,0,0,.14);padding:4px}
+.qpsug[hidden]{display:none}
+.qpsugi{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:7px 10px;border-radius:6px;cursor:pointer}
+.qpsugi:hover,.qpsugi.act{background:var(--accent-soft)}
+.qpsugi:disabled{opacity:.4;cursor:default}
+.qpsugi em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+.qpsugi small{color:var(--muted);white-space:nowrap}
+.qpnone{padding:8px 10px;font-size:13px;color:var(--muted)}
 .qpsel{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;align-items:center;margin-bottom:6px}
 .qphint{font-size:13px;color:var(--muted)}
 .qpgroups{max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:0 10px}
@@ -558,16 +569,15 @@ let QP = [], QPq = '';    // picked concept names, search text
 const QPOpen = new Set();
 const qzRight = () => QZ.list.filter((s, k) => { const pk = QZ.ans[k], ks = ansKeys(D.ans[s]); return pk && (!ks.length || ks.includes(pk)); }).length;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function qpRender(){   // concept picker: chosen chips on top, then 類別 groups (closed by default, open while searching) holding the concept pills
+const qpAll = () => D.items.map(n => ({n, k: new Set(n.mcs.filter(answered).map(x => x.src)).size})).filter(o => o.k);
+function qpRender(){   // concept picker: chosen chips on top, then 類別 groups (closed by default) holding the concept pills; the search box only suggests, it does not filter this list
   const box = $('qpbox'); if (!box) return;
-  const full = QP.length >= QQ, qy = QPq.trim().toLowerCase();
-  const all = D.items.map(n => ({n, k: new Set(n.mcs.filter(answered).map(x => x.src)).size})).filter(o => o.k);
+  const full = QP.length >= QQ, all = qpAll();
   let h = '<div class="qpsel">' + (QP.length ? QP.map(n => `<button class="qppill on" data-qpick="${esc(n)}">${nm(n)} ✕</button>`).join('') : '<span class="qphint">尚未選擇</span>') + '</div><div class="qpgroups">';
   for (const c of D.cats){
-    let os = all.filter(o => o.n.cat === c);
-    if (qy) os = os.filter(o => (o.n.name + ' ' + o.n.aliases.join(' ')).toLowerCase().includes(qy));
+    const os = all.filter(o => o.n.cat === c);
     if (!os.length) continue;
-    const open = qy || QPOpen.has(c), nsel = os.filter(o => QP.includes(o.n.name)).length;
+    const open = QPOpen.has(c), nsel = os.filter(o => QP.includes(o.n.name)).length;
     h += `<button class="qpcat${open ? ' open' : ''}" data-qpcat="${esc(c)}"><span><span class="arrow">▸</span>${esc(D.items.find(n => n.cat === c).label)}${nsel ? `<b class="qpn">${nsel}</b>` : ''}</span><span class="n">${os.length}</span></button>`;
     if (open) h += '<div class="qppills">' + os.map(o => { const on = QP.includes(o.n.name);
       return `<button class="qppill${on ? ' on' : ''}" data-qpick="${esc(o.n.name)}" ${full && !on ? 'disabled' : ''}>${nm(o.n.name)}<small>${o.k}</small></button>`; }).join('') + '</div>';
@@ -575,7 +585,22 @@ function qpRender(){   // concept picker: chosen chips on top, then 類別 group
   box.innerHTML = h + '</div>';
   $('qpstatus').textContent = `請選擇 ${QQ} 個概念（已選 ${QP.length} / ${QQ}）`;
   $('qquickgo').disabled = QP.length < QQ;
+  qpSuggest();
 }
+let QPAct = -1;
+function qpSuggest(){   // dropdown under the search box: concepts whose name or alias contains the text
+  const sg = $('qpsug'); if (!sg) return;
+  const qy = QPq.trim().toLowerCase();
+  if (!qy){ sg.hidden = true; sg.innerHTML = ''; QPAct = -1; return; }
+  const full = QP.length >= QQ, hits = qpAll().map(o => ({o, al: o.n.aliases.find(a => a.toLowerCase().includes(qy) && !o.n.name.toLowerCase().includes(qy))}))
+    .filter(r => r.o.n.name.toLowerCase().includes(qy) || r.al);
+  QPAct = Math.min(QPAct, hits.length - 1);
+  sg.innerHTML = hits.length ? hits.map((r, i) => { const on = QP.includes(r.o.n.name);
+    return `<button class="qpsugi${i === QPAct ? ' act' : ''}" data-qpsug="${esc(r.o.n.name)}" ${full && !on ? 'disabled' : ''}><span>${nm(r.o.n.name)}${on ? ' ✓' : ''}${r.al ? `<em>別名：${nm(r.al)}</em>` : ''}</span><small>${esc(D.items.find(n => n.cat === r.o.n.cat).label)}・${r.o.k} 題</small></button>`; }).join('')
+    : '<div class="qpnone">沒有符合的概念</div>';
+  sg.hidden = false;
+}
+function qpPick(n){ const i = QP.indexOf(n); if (i >= 0) QP.splice(i, 1); else if (QP.length < QQ) QP.push(n); }
 function quizBtn(k){
   if (!k) return '';
   qzLoad();
@@ -595,6 +620,16 @@ function qzRefresh(){   // after a pick or a flag: update in place, no re-render
   const d = $('qzdone'); if (d) d.textContent = `已答 ${Object.keys(QZ.ans).length} / ${QZ.list.length}`;
   const f = content.querySelector('.flagbtn'); if (f) f.classList.toggle('on', !!QZ.flag[k]);
 }
+function startExam(){
+  const p = shuffle(quizPool());
+  QZ = {sid: D.cur, mode: 'exam', stage: 'run', list: p.slice(0, QN).map(x => x.src), ans: {}, flag: {}, i: 0, end: Date.now() + QMIN * 60000}; qzSave(); quiz();
+}
+function startQuick(names){   // QPER questions from each picked concept, mixed; a question in two concepts counts once
+  const seen = new Set(), list = [];
+  for (const nme of names){ let k = 0;
+    for (const x of shuffle(D.items.find(n => n.name === nme).mcs.filter(answered))){ if (k >= QPER) break; if (seen.has(x.src)) continue; seen.add(x.src); list.push(x.src); k++; } }
+  QZ = {sid: D.cur, mode: 'quick', stage: 'run', names: names.slice(), list: shuffle(list), ans: {}, flag: {}, i: 0}; qzSave(); quiz();
+}
 function qzSubmit(auto){
   QZ.stage = 'done'; QZ.sub = Math.min(Date.now(), QZ.end); QZ.auto = !!auto; qzSave(); quiz();
 }
@@ -610,8 +645,8 @@ function quiz(){
     const N = Math.min(QN, pool.length);
     h += `<div class="qzmodes"><section class="qzcard"><h2>模擬考試</h2><div class="qzsub">操作說明</div><ol><li>由系統隨機抽取本科目${N}題測驗題</li><li>限時${QMIN}分鐘，逾時將自動送出</li><li>作答期間可以修改答案，提交後自動顯示結果</li></ol>`
       + '<div class="qzbar"><button class="qzbtn" data-qstart="1">開始作答</button></div></section>'
-      + `<section class="qzcard"><h2>牛刀小試</h2><div class="qzsub">操作說明</div><ol><li>自行選擇要測驗的${QQ}個概念</li><li>不限時</li><li>點擊選項即顯示對錯，無法修改答案</li></ol>`
-      + `<div class="qpstatus" id="qpstatus"></div><input id="qpsearch" class="qpsearch" type="search" placeholder="搜尋概念" value="${esc(QPq)}"><div id="qpbox"></div>`
+      + `<section class="qzcard"><h2>牛刀小試</h2><div class="qzsub">操作說明</div><ol><li>自行選擇測驗概念</li><li>點擊選項即顯示對錯，無法修改答案</li><li>不限時</li></ol>`
+      + `<div class="qprow"><div class="qpstatus" id="qpstatus"></div><div class="qpsearchwrap"><input id="qpsearch" class="qpsearch" type="search" placeholder="搜尋概念" autocomplete="off" value="${esc(QPq)}"><div class="qpsug" id="qpsug" hidden></div></div></div><div id="qpbox"></div>`
       + '<div class="qzbar"><button class="qzbtn" data-qquick="1" id="qquickgo" disabled>開始作答</button></div></section></div>'
       + '<div class="qzbar"><button class="qzbtn ghost" data-qexit="1">返回</button></div>';
     content.innerHTML = h; main.scrollTop = 0; qpRender(); return;
@@ -621,7 +656,7 @@ function quiz(){
     const i = QZ.i, x = byS.get(QZ.list[i]);
     h = `<div class="title">牛刀小試</div><div class="meta">${esc(D.name)}・${QZ.names.map(esc).join('、')}</div>`
       + `<div class="qzhead"><span>第 ${i + 1} / ${N} 題</span><span id="qzright">答對 ${qzRight()} 題</span></div>`
-      + `<div class="qzbar"><button class="qzbtn" data-qnext="1">${i + 1 < N ? '下一題 ›' : '看結果'}</button></div>` + q(x, i + 1, true, true);
+      + q(x, i + 1, true, true) + `<div class="qzbar"><button class="qzbtn" data-qnext="1">${i + 1 < N ? '下一題 ›' : '看結果'}</button></div>`;
     content.innerHTML = h; main.scrollTop = 0;
     const pk = QZ.ans[i]; if (pk){ const qd = content.querySelector('.q'); mark(qd, [...qd.querySelectorAll('.opts li')].find(li => li.dataset.k === pk)); }
     return;
@@ -650,7 +685,7 @@ function quiz(){
   const rv = r => `<div data-ri="${r.k}">${r.blank ? '<span class="rvtag">未作答</span>' : ''}${QZ.flag[r.k] ? '<span class="rvtag fl" title="已標記"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>' : ''}${q(r.x, r.k + 1, true, true)}</div>`;
   const wrong = rows.filter(r => !r.ok), flagged = rows.filter(r => r.ok && QZ.flag[r.k]), rest = rows.filter(r => r.ok && !QZ.flag[r.k]);
   h += `<div class="score">答對<b>${right}</b>/ ${N} 題</div><div class="qzmeta">未作答 ${blank} 題${QZ.mode === 'quick' ? '' : '・用時 ' + mmss(used) + (QZ.auto ? '（時間到，已自動送出）' : '')}</div>`
-    + '<div class="qzbar"><button class="qzbtn" data-qz="1">再來一次</button><button class="qzbtn ghost" data-qexit="1">返回</button></div>';
+    + '<div class="qzbar"><button class="qzbtn" data-qagain="1">再來一次</button><button class="qzbtn ghost" data-qmodes="1">返回</button></div>';
   if (wrong.length) h += `<h2>答錯與未作答的題目（${wrong.length}）</h2>` + wrong.map(rv).join('');
   if (flagged.length) h += `<h2>已標記的題目（${flagged.length}）</h2>` + flagged.map(rv).join('');
   if (rest.length) h += `<details class="qzrest"><summary>其餘答對的題目（${rest.length}）</summary>` + rest.map(rv).join('') + '</details>';
@@ -702,7 +737,19 @@ function show(){
   document.title = sp(n.name) + '｜' + D.name;
 }
 if (HOME || ABOUT || EMPTY) document.body.classList.add('nonav');
-document.addEventListener('input', e => { if (e.target.id === 'qpsearch'){ QPq = e.target.value; qpRender(); } });
+document.addEventListener('input', e => { if (e.target.id === 'qpsearch'){ QPq = e.target.value; QPAct = -1; qpSuggest(); } });
+document.addEventListener('keydown', e => {
+  if (!e.target || e.target.id !== 'qpsearch') return;
+  const items = [...document.querySelectorAll('#qpsug .qpsugi:not([disabled])')], sg = $('qpsug');
+  if (e.key === 'Escape'){ sg.hidden = true; return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    if (!items.length) return; e.preventDefault(); sg.hidden = false;
+    const cur = items.findIndex(b => b.classList.contains('act')), nx = (cur + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items.forEach((b, i) => b.classList.toggle('act', i === nx)); items[nx].scrollIntoView({block:'nearest'}); return;
+  }
+  if (e.key === 'Enter'){ const b = items.find(b => b.classList.contains('act')) || (items.length === 1 ? items[0] : null);
+    if (b){ e.preventDefault(); qpPick(b.dataset.qpsug); QPq = ''; e.target.value = ''; qpRender(); } }
+});
 document.addEventListener('click', e => {
   const ab = e.target.closest('.ansbtn');
   if (ab){
@@ -720,17 +767,13 @@ document.addEventListener('click', e => {
   if (S.qz && QZ && QZ.mode === 'quick' && QZ.stage === 'run' && e.target.closest('[data-qnext]')){
     QZ.i++; if (QZ.i >= QZ.list.length) QZ.stage = 'done'; qzSave(); quiz(); return;
   }
+  const sg0 = $('qpsug'); if (sg0 && !e.target.closest('.qpsearchwrap')) sg0.hidden = true;   // click elsewhere closes the suggestions
+  const sgi = e.target.closest('[data-qpsug]');
+  if (sgi){ if (!sgi.disabled){ qpPick(sgi.dataset.qpsug); QPq = ''; $('qpsearch').value = ''; qpRender(); } return; }
   const pk1 = e.target.closest('[data-qpick]');
-  if (pk1){ const n = pk1.dataset.qpick, i = QP.indexOf(n); if (i >= 0) QP.splice(i, 1); else if (QP.length < QQ) QP.push(n); qpRender(); return; }
+  if (pk1){ qpPick(pk1.dataset.qpick); qpRender(); return; }
   const pc = e.target.closest('[data-qpcat]');
   if (pc){ const c = pc.dataset.qpcat; QPOpen.has(c) ? QPOpen.delete(c) : QPOpen.add(c); qpRender(); return; }
-  if (e.target.closest('[data-qquick]')){
-    if (QP.length < QQ) return;
-    const seen = new Set(), list = [];
-    for (const nme of QP){ let k = 0;
-      for (const x of shuffle(D.items.find(n => n.name === nme).mcs.filter(answered))){ if (k >= QPER) break; if (seen.has(x.src)) continue; seen.add(x.src); list.push(x.src); k++; } }
-    QZ = {sid: D.cur, mode: 'quick', stage: 'run', names: QP.slice(), list: shuffle(list), ans: {}, flag: {}, i: 0}; qzSave(); quiz(); return;
-  }
   if (S.qz && QZ && QZ.stage === 'run'){   // exam mode
     const xo = e.target.closest('.opts.xq li');
     if (xo){ const k = xo.dataset.k; if (QZ.ans[QZ.i] === k) delete QZ.ans[QZ.i]; else QZ.ans[QZ.i] = k; qzSave(); qzRefresh(); return; }
@@ -745,10 +788,10 @@ document.addEventListener('click', e => {
     if (e.target.closest('[data-qyes]')){ qzSubmit(false); return; }
     if (e.target.closest('[data-qno]')){ $('qzconfirm').hidden = true; return; }
   }
-  if (e.target.closest('[data-qstart]')){
-    const p = quizPool(); for (let i = p.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
-    QZ = {sid: D.cur, mode: 'exam', stage: 'run', list: p.slice(0, QN).map(x => x.src), ans: {}, flag: {}, i: 0, end: Date.now() + QMIN * 60000}; qzSave(); quiz(); return;
-  }
+  if (e.target.closest('[data-qstart]')){ startExam(); return; }
+  if (e.target.closest('[data-qquick]')){ if (QP.length >= QQ) startQuick(QP); return; }
+  if (e.target.closest('[data-qagain]')){ if (QZ && QZ.mode === 'quick') startQuick(QZ.names); else startExam(); return; }   // same mode, new draw
+  if (e.target.closest('[data-qmodes]')){ qzClear(); if (S.qz) quiz(); else go({qz:1}); return; }   // back to the mode page
   if (e.target.closest('[data-qresume]')){ go({qz:1}); return; }
   if (e.target.closest('[data-qz]')){ qzClear(); if (S.qz) quiz(); else go({qz:1}); return; }
   if (e.target.closest('[data-qexit]')){ go({qz:0}); return; }
