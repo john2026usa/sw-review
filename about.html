@@ -132,9 +132,8 @@ h2{font-size:18px;margin:36px 0 14px;padding-bottom:6px;border-bottom:2px solid 
 .qzmodes{display:flex;flex-direction:column;gap:16px;max-width:720px;margin:18px 0}
 .qzcard{padding:16px 22px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .qzcard h2{margin-top:0}
-.qzsub{font-size:13px;color:var(--muted);margin:-4px 0 4px}
 .qzcard li{margin:6px 0}
-.qprow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:12px 0 8px}
+.qprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0 8px}
 .qpstatus{font-size:14px;color:var(--ink);font-weight:600}
 .qpsearchwrap{position:relative}
 .qzcard .qzbar{margin-top:18px}
@@ -284,7 +283,7 @@ gtag('config', 'G-WNYNTFESS9');
 <main id="main"><div class="wrap" id="content"></div><footer class="sitefoot" id="sitefoot" hidden></footer></main>
 </div>
 <script>
-const D = {"title":"社工登科","beta":true,"subjects":[{"id":"practice","name":"社工實務與直接服務","has":true},{"id":"policy","name":"社福政策及法規","has":true},{"id":"sw","name":"社會工作概論","has":true},{"id":"hbse","name":"人類行為與社會環境","has":true},{"id":"research","name":"研究方法","has":false}],"years":[115,114,113,112],"updated":"07-12-2026","kind":"about","updates":{"news":[{"t":"2026-12-05T03:07:00-05:00","type":"功能","text":"新增隨機測驗功能"},{"t":"2026-12-04T13:37:00-05:00","type":"功能","text":"新增政策動向及修法動向"}],"plan":["加入研究法科目","加入社會學科目","新增108–111年試卷"]}};
+const D = {"title":"社工登科","beta":true,"subjects":[{"id":"practice","name":"社工實務與直接服務","has":true},{"id":"policy","name":"社福政策及法規","has":true},{"id":"sw","name":"社會工作概論","has":true},{"id":"hbse","name":"人類行為與社會環境","has":true},{"id":"research","name":"研究方法","has":false}],"years":[115,114,113,112],"updated":"08-12-2026","kind":"about","updates":{"news":[{"t":"2026-12-05T03:07:00-05:00","type":"功能","text":"新增隨機測驗功能"},{"t":"2026-12-04T13:37:00-05:00","type":"功能","text":"新增政策動向及修法動向"}],"plan":["加入研究法科目","加入社會學科目","新增108–111年試卷"]}};
 const PER_PAGE = 12;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // display only: a space between Chinese and Latin letters in names and aliases (not in exam text, not next to digits; user 2026-12-02 22:38)
@@ -643,9 +642,9 @@ function quiz(){
   if (!pool.length){ content.innerHTML = h + '<p class="none">（本科目沒有可出題的測驗題）</p>'; main.scrollTop = 0; return; }
   if (!QZ){   // mode page (user 2026-12-07): 模擬考試 or 牛刀小試; nothing starts (no clock) until a start button
     const N = Math.min(QN, pool.length);
-    h += `<div class="qzmodes"><section class="qzcard"><h2>模擬考試</h2><div class="qzsub">操作說明</div><ol><li>由系統隨機抽取本科目${N}題測驗題</li><li>限時${QMIN}分鐘，逾時將自動送出</li><li>作答期間可以修改答案，提交後自動顯示結果</li></ol>`
+    h += `<div class="qzmodes"><section class="qzcard"><h2>模擬考試</h2><ol><li>系統隨機抽取本科目${N}題測驗題</li><li>可以修改答案，送出後始顯示結果</li><li>限時${QMIN}分鐘，逾時自動送出</li></ol>`
       + '<div class="qzbar"><button class="qzbtn" data-qstart="1">開始作答</button></div></section>'
-      + `<section class="qzcard"><h2>牛刀小試</h2><div class="qzsub">操作說明</div><ol><li>自行選擇測驗概念</li><li>點擊選項即顯示對錯，無法修改答案</li><li>不限時</li></ol>`
+      + `<section class="qzcard"><h2>牛刀小試</h2><ol><li>自行選擇想測驗的概念</li><li>無法修改答案，點擊答案即顯示結果</li><li>不限時</li></ol>`
       + `<div class="qprow"><div class="qpstatus" id="qpstatus"></div><div class="qpsearchwrap"><input id="qpsearch" class="qpsearch" type="search" placeholder="搜尋概念" autocomplete="off" value="${esc(QPq)}"><div class="qpsug" id="qpsug" hidden></div></div></div><div id="qpbox"></div>`
       + '<div class="qzbar"><button class="qzbtn" data-qquick="1" id="qquickgo" disabled>開始作答</button></div></section></div>'
       + '<div class="qzbar"><button class="qzbtn ghost" data-qexit="1">返回</button></div>';
