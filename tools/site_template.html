@@ -107,6 +107,9 @@ h2{font-size:18px;margin:36px 0 14px;padding-bottom:6px;border-bottom:2px solid 
 .qzbtn.ghost{background:none;color:var(--accent)}
 .tabs .tcnt{font-size:.9em}
 .ico{width:1em;height:1em;vertical-align:-.125em;margin-right:4px;flex:none}
+@keyframes flicker{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.15) rotate(-6deg)}60%{transform:scale(.95) rotate(4deg)}80%{transform:scale(1.08) rotate(-2deg)}}
+.hotlogo .flame{transform-origin:50% 90%;animation:flicker 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.hotlogo .flame{animation:none}}
 .hotlogo{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:#fff3e6;color:#d9480f;font-size:12px;font-weight:700;letter-spacing:.04em;line-height:1.4;user-select:none}
 .qzhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:18px 0 6px;font-size:14px;color:var(--muted)}
 .qzbar{display:flex;gap:10px;margin:0 0 14px}   /* above the question: 下一題 left (mouse), 再來一次 next to it (user 2026-12-06 22:38) */
@@ -607,7 +610,7 @@ function quizBtn(k){
   if (!k) return '';
   qzLoad();
   const going = QZ && QZ.sid === D.cur && QZ.stage === 'run';
-  return `<div class="qzrow"><button class="qzbtn" data-qz="1">隨機出題</button><span class="hotlogo" title="熱門"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2c1 3.5 4.5 5.5 4.5 10a4.5 4.5 0 0 1-9 0c0-2 1-3.2 1.8-4.2C9.6 9.4 10.6 7.4 12 2Zm0 19a3 3 0 0 1-3-3c0-1.8 1.4-2.8 2.2-3.8.5.9.8 1.6.8 2.4 0 .4.3.7.7.7s.6-.2.8-.5c.5 0 1.5 1 1.5 1.6a3 3 0 0 1-2.9 2.6Z"/></svg>HOT</span>${going ? '<button class="qzbtn ghost" data-qresume="1">繼續上次測驗</button>' : ''}</div>`;
+  return `<div class="qzrow"><button class="qzbtn" data-qz="1">隨機出題</button><span class="hotlogo" title="熱門"><svg class="flame" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2c1 3.5 4.5 5.5 4.5 10a4.5 4.5 0 0 1-9 0c0-2 1-3.2 1.8-4.2C9.6 9.4 10.6 7.4 12 2Zm0 19a3 3 0 0 1-3-3c0-1.8 1.4-2.8 2.2-3.8.5.9.8 1.6.8 2.4 0 .4.3.7.7.7s.6-.2.8-.5c.5 0 1.5 1 1.5 1.6a3 3 0 0 1-2.9 2.6Z"/></svg>HOT</span>${going ? '<button class="qzbtn ghost" data-qresume="1">繼續上次測驗</button>' : ''}</div>`;
 }
 function qx(x, i, pick, flag){   // one question card in the exam: options are selectable, nothing is marked until submit
   return `<div class="q qx">${x.src ? `<span class="src ${x.t}">${esc(x.src)}</span>` : ''}<button class="flagbtn${flag ? ' on' : ''}" data-qflag="1" title="標記" aria-label="標記"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>`
@@ -727,7 +730,7 @@ function show(){
   let h = `<div class="title">${nm(n.name)}${filtLabel()}</div><div class="meta">${esc(n.sec==='法規' ? '法規・'+n.label : n.label)}</div>${srcBar()}`;
   if (n.aliases.length) h += '<div class="aliases">' + n.aliases.map(a=>`<span>${nm(a)}</span>`).join('') + '</div>';
   h += also(n);
-  h += `<div class="tabs"><button data-tab="mc" class="${tab==='mc'?'on':''}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>測驗題<span class="tcnt">(${fmt(M.length)})</span></button><button data-tab="e" class="${tab==='e'?'on':''}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>申論題<span class="tcnt">(${fmt(E.length)})</span></button></div>`;
+  h += `<div class="tabs"><button data-tab="mc" class="${tab==='mc'?'on':''}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>測驗題 <span class="tcnt">(${fmt(M.length)})</span></button><button data-tab="e" class="${tab==='e'?'on':''}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>申論題 <span class="tcnt">(${fmt(E.length)})</span></button></div>`;
   if (tab==='e'){
     h += E.length ? E.map((x,i)=>q(x,i+1,false)).join('') : '<p class="none">（無）</p>';
   } else {
