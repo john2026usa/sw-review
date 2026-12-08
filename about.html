@@ -105,6 +105,9 @@ h2{font-size:18px;margin:36px 0 14px;padding-bottom:6px;border-bottom:2px solid 
 .qzrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:14px 0 0;font-size:14px;color:var(--muted)}
 .qzbtn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:3px 16px;font:inherit;font-size:14px;cursor:pointer}
 .qzbtn.ghost{background:none;color:var(--accent)}
+.tabs .tcnt{font-size:.9em}
+.ico{width:1em;height:1em;vertical-align:-.125em;margin-right:4px;flex:none}
+.hotlogo{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:#fff3e6;color:#d9480f;font-size:12px;font-weight:700;letter-spacing:.04em;line-height:1.4;user-select:none}
 .qzhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:18px 0 6px;font-size:14px;color:var(--muted)}
 .qzbar{display:flex;gap:10px;margin:0 0 14px}   /* above the question: 下一題 left (mouse), 再來一次 next to it (user 2026-12-06 22:38) */
 .qzhead{align-items:center}
@@ -397,28 +400,28 @@ function updatesHTML(){   // 更新 / 排期 as swipeable tabs like 政策動向
   if (U.plan.length) pages.push(['排期', '<div class="news"><ul>' + U.plan.slice(0, 3).map(p => `<li><span class="dot"></span><span class="tx">${esc(p)}</span></li>`).join('') + '</ul></div>']);
   return slider(pages, true);
 }
-// 關於 page text: user's draft of 2026-12-07 (更新/排期 on top; 查詢及建議 and 支持本站 left empty for now; 侵權通知 held back until a contact exists)
+// 關於 page text: user's draft of 2026-12-07 (更新/排期 on top; 查詢及建議 and 支持本網 left empty for now; 侵權通知 held back until a contact exists)
 const FAQ = [
-  ['社工登科網站是免費的嗎？', '社工登科提供的資訊均是開放且免費。目前暫無置入廣告的規劃。'],
-  ['我需要為了準備考試報名補習班課程或購買教材嗎？', '決定投入備考是一件不容易的事，除了花時間更要花費大量金錢。坊間補習班的教材都是以國家考試題目為基礎撰寫，能否上榜最終關鍵都是仰賴考生勤練習考古題。如果你打算花錢在補習上，不妨先完成本站的題目，再決定是否要花這筆錢。不過當你完成本站所有題目時，相信你也不需要補習資源了。'],
-  ['只做考古題有用嗎？', '命題委員製作試卷測驗題時，是取用考選部的內部題庫。考選部平均每3年會邀集學者檢討題庫做出更新，不過社工類科除了社福法規修正外，關於理論及概念只會不斷重複出題，沒有太大差異。申論題不像測驗題可以靠大量刷題，不過可以從某概念或理論在測驗題出現的頻率，作為準備方向的判斷。'],
-  ['網站多久更新一次？', '看心情。遇到國家考試期程，等考試結束後，考選部開放試題下載後會儘速補充新題目，最遲不超過考試結束一個月。如有網站維護、重要政策或社福法規異動，會適時更新。'],
+  ['社工登科網站是免費的嗎？', '社工登科提供的資訊均是開放且免費。'],
+  ['我需要為了準備考試報名補習班課程或購買教材嗎？', '決定投入備考是一件不容易的事，除了花時間更要花費大量金錢。坊間補習班的教材都是以國家考試題目為基礎撰寫，能否上榜最終關鍵都是仰賴考生勤練習考古題。如果你打算花錢在補習上，不妨先完成本網的題目，再決定是否要花這筆錢。不過當你完成本網所有題目時，相信你也不需要補習資源了。'],
+  ['只做考古題的幫助程度如何？', '在準備選擇題上，非常有幫助。命題委員製作試卷時，是取用考選部的內部題庫，考選部平均每3年會邀集學者檢討題庫。除了社福法規修正外，社工主要理論及概念只會不斷重複出現，沒有太大差異。雖然申論題練習方式有別於選擇題，不過考生可以從考點在測驗題出現的頻率，判斷出題趨勢及方向。'],
+  ['網站多久更新一次？', '遇國家考試期程，待考選部網上開放試題後，一個月內更新本網題庫。網站例行維護、重要政策或社福法規異動，會適時更新。'],
   ['申論題會提供擬答嗎？', '暫無此計畫。'],
 ];
 const PRIVACY = '社工登科為靜態網站，不提供註冊、登入、留言或表單功能，不要求也不蒐集姓名、email 等可直接識別身分的資料。為了解考生對網站使用情形，並改善網站使用體驗，我們使用 Google Analytics 統計瀏覽次數、瀏覽頁面、裝置與瀏覽器類型等資訊。Google 會因此在瀏覽器設定 cookie；本網不會嘗試以這些資料識別個別使用者。不希望被統計時，可以在瀏覽器關閉或封鎖 cookie，或安裝 Google 提供的 <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics 停用外掛程式</a>。本網由 GitHub Pages 代管，GitHub 依其隱私政策可能記錄訪客的 IP 位址等伺服器日誌，本網無法取得這些紀錄。';
 const COPYRIGHT = [
-  '社工登科收錄的考題來自考選部公開之歷年考試試題。依《著作權法》第 9 條第 1 項第 5 款，依法令舉行之各類考試試題及其備用試題不得為著作權之標的。本站依考選部公布之答案整理測驗題解答，更正答案者另行標註。',
-  '概念筆記、分類架構、題目歸類、考點與年度趨勢統計、社會趨勢整理，以及網站的版面設計與程式，為本站編輯整理之成果，著作權屬本站所有。',
-  '社會趨勢區塊引用之新聞報導與政策文件，其著作權屬原作者或原發布單位；本站僅以摘要方式整理並註明出處，如需完整內容，請至原出處閱讀。法規條文依全國法規資料庫整理，法規本身不受著作權保護。',
-  '歡迎個人非商業之學習、研究使用，並請註明出處「社工登科」。未經書面同意，請勿將本站整理之筆記、分類與統計內容大量重製、轉載、販售或用於商業用途。',
+  '社工登科收錄的考題來自考選部公開之歷年考試試題。依《著作權法》第 9 條第 1 項第 5 款，依法令舉行之各類考試試題及其備用試題不得為著作權之標的。本網依考選部公布之答案整理測驗題解答，更正答案者另行標註。',
+  '概念筆記、分類架構、題目歸類、考點與年度趨勢統計、社會趨勢整理，以及網站的版面設計與程式，為本網編輯整理之成果，著作權屬本網所有。',
+  '社會趨勢區塊引用之新聞報導與政策文件，其著作權屬原作者或原發布單位；本網僅以摘要方式整理並註明出處，如需完整內容，請至原出處閱讀。法規條文依全國法規資料庫整理，法規本身不受著作權保護。',
+  '歡迎個人非商業之學習、研究使用，並請註明出處「社工登科」。未經書面同意，請勿將本網整理之筆記、分類與統計內容大量重製、轉載、販售或用於商業用途。',
 ];
-const DISCLAIMER = '社工登科為個人建置之考試複習資源，與考選部、考試院及任何政府機關無隸屬或合作關係。本站已盡力校對，但試題轉檔、解答、歸類、法規與統計仍可能有疏漏或過時，正式應考請以考選部公告之試題、答案與現行法規為準。法規及政策內容有更新日期限制，修法後請以全國法規資料庫公布之最新條文為準。本站連結之外部網站，內容由該網站負責，本站不負擔任何責任。本站為測試版（beta），內容與功能可能隨時調整、暫停或終止，恕不另行通知。';
-function aboutPage(){   // order (user 2026-12-07): 更新／排期 → 關於本站 → 常見問題 → 查詢及建議 → 支持本站 → 隱私聲明 → 版權聲明 → 免責聲明; no page title
+const DISCLAIMER = '社工登科為個人建置之考試複習資源，與考選部、考試院及任何政府機關無隸屬或合作關係。本網已盡力校對，但試題轉檔、解答、歸類、法規與統計仍可能有疏漏或過時，正式應考請以考選部公告之試題、答案與現行法規為準。法規及政策內容有更新日期限制，修法後請以全國法規資料庫公布之最新條文為準。本網連結之外部網站，內容由該網站負責，本網不負擔任何責任。本網為測試版（beta），內容與功能可能隨時調整、暫停或終止，恕不另行通知。';
+function aboutPage(){   // order (user 2026-12-07): 更新／排期 → 關於本網 → 常見問題 → 查詢及建議 → 支持本網 → 隱私聲明 → 版權聲明 → 免責聲明; no page title
   content.innerHTML = `<div class="home">${updatesHTML()}
-  <h2>關於本站</h2><div class="about"><p>社工登科為開源題庫專案，自考選部網站考畢試題查詢平台收錄考試類科包括但不限於社工師、公職社工師與社會行政的題目，部分考試如軍職轉任、司法家事調查官或觀護人有相關科目亦會收錄。考試題目按概念分類，打破考試等級、不同年度及領域的界線，幫助考生迅速掌握概念不同命題的視角。</p></div>
+  <h2>關於本網</h2><div class="about"><p>社工登科為開源題庫專案，自考選部網站考畢試題查詢平台收錄考試類科包括但不限於社工師、公職社工師與社會行政的題目，亦會收錄其他考試如軍職轉任、司法家事調查官或觀護人等。考試題目按概念分類，打破考試等級、年度及領域的區別，幫助考生掌握不同的出題方式。</p></div>
   <h2>常見問題</h2><div class="about">${FAQ.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}</div>
   <h2>查詢及建議</h2>
-  <h2>支持本站</h2>
+  <h2>支持本網</h2>
   <h2>隱私聲明</h2><div class="about"><p>${PRIVACY}</p></div>
   <h2>版權聲明</h2><div class="about">${COPYRIGHT.map(p => `<p>${p}</p>`).join('')}</div>
   <h2>免責聲明</h2><div class="about"><p>${DISCLAIMER}</p></div></div>`;
@@ -436,7 +439,7 @@ function home(){
   ${trendsHTML()}
   <hr class="sep">
   <div class="filter">${filterHTML()}</div>
-  <div class="stats c"><div><b>${fmt(P.length)}</b>份試卷</div><div><b>${fmt(E)}</b>申論題</div><div><b>${fmt(M)}</b>測驗題</div></div>
+  <div class="stats c"><div><b>${fmt(P.length)}</b>份試卷</div><div><b>${fmt(E)}</b><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>申論題</div><div><b>${fmt(M)}</b><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>測驗題</div></div>
   <h2>考試熱門重點</h2>
   <div class="cards">`;
   for (const s of D.subjects){
@@ -604,7 +607,7 @@ function quizBtn(k){
   if (!k) return '';
   qzLoad();
   const going = QZ && QZ.sid === D.cur && QZ.stage === 'run';
-  return `<div class="qzrow"><button class="qzbtn" data-qz="1">隨機出題</button>${going ? '<button class="qzbtn ghost" data-qresume="1">繼續上次測驗</button>' : ''}</div>`;
+  return `<div class="qzrow"><button class="qzbtn" data-qz="1">隨機出題</button><span class="hotlogo" title="熱門"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2c1 3.5 4.5 5.5 4.5 10a4.5 4.5 0 0 1-9 0c0-2 1-3.2 1.8-4.2C9.6 9.4 10.6 7.4 12 2Zm0 19a3 3 0 0 1-3-3c0-1.8 1.4-2.8 2.2-3.8.5.9.8 1.6.8 2.4 0 .4.3.7.7.7s.6-.2.8-.5c.5 0 1.5 1 1.5 1.6a3 3 0 0 1-2.9 2.6Z"/></svg>HOT</span>${going ? '<button class="qzbtn ghost" data-qresume="1">繼續上次測驗</button>' : ''}</div>`;
 }
 function qx(x, i, pick, flag){   // one question card in the exam: options are selectable, nothing is marked until submit
   return `<div class="q qx">${x.src ? `<span class="src ${x.t}">${esc(x.src)}</span>` : ''}<button class="flagbtn${flag ? ' on' : ''}" data-qflag="1" title="標記" aria-label="標記"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>`
@@ -697,7 +700,7 @@ function subjectHome(){
   const nL = D.items.some(n=>n.sec==='法規');
   content.innerHTML = `<div class="title">${esc(D.name)}${filtLabel()}</div>${srcBar()}
   ${(D.intro||'').split('\n\n').filter(Boolean).map(t=>`<p class="intro">${esc(t)}</p>`).join('')}
-  <div class="stats"><div><b>${fmt(E)}</b>申論題</div><div><b>${fmt(Q.length-E)}</b>測驗題</div></div>
+  <div class="stats"><div><b>${fmt(E)}</b><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>申論題</div><div><b>${fmt(Q.length-E)}</b><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>測驗題</div></div>
   ${quizBtn(quizPool().length)}
   ${hotTable()}`;
   document.title = D.name + '｜' + D.title;
@@ -724,7 +727,7 @@ function show(){
   let h = `<div class="title">${nm(n.name)}${filtLabel()}</div><div class="meta">${esc(n.sec==='法規' ? '法規・'+n.label : n.label)}</div>${srcBar()}`;
   if (n.aliases.length) h += '<div class="aliases">' + n.aliases.map(a=>`<span>${nm(a)}</span>`).join('') + '</div>';
   h += also(n);
-  h += `<div class="tabs"><button data-tab="mc" class="${tab==='mc'?'on':''}">測驗題<small>${fmt(M.length)}</small></button><button data-tab="e" class="${tab==='e'?'on':''}">申論題<small>${fmt(E.length)}</small></button></div>`;
+  h += `<div class="tabs"><button data-tab="mc" class="${tab==='mc'?'on':''}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>測驗題<span class="tcnt">(${fmt(M.length)})</span></button><button data-tab="e" class="${tab==='e'?'on':''}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>申論題<span class="tcnt">(${fmt(E.length)})</span></button></div>`;
   if (tab==='e'){
     h += E.length ? E.map((x,i)=>q(x,i+1,false)).join('') : '<p class="none">（無）</p>';
   } else {
