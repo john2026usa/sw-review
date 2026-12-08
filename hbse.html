@@ -106,10 +106,33 @@ h2{font-size:18px;margin:36px 0 14px;padding-bottom:6px;border-bottom:2px solid 
 .qzbtn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:3px 16px;font:inherit;font-size:14px;cursor:pointer}
 .qzbtn.ghost{background:none;color:var(--accent)}
 .qzhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:18px 0 6px;font-size:14px;color:var(--muted)}
-.qzprog{height:4px;background:var(--line);border-radius:2px;margin-bottom:18px;overflow:hidden}
-.qzprog i{display:block;height:100%;background:var(--accent)}
 .qzbar{display:flex;gap:10px;margin:0 0 14px}   /* above the question: 下一題 left (mouse), 再來一次 next to it (user 2026-12-06 22:38) */
-@media (max-width:820px){.qzbar{flex-direction:row-reverse;justify-content:flex-start}}   /* touch: 下一題 on the right for the thumb */
+.qzhead{align-items:center}
+.qztimer{font-size:22px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.qztimer.low{color:var(--bad)}   /* last 5 minutes */
+:root{--flag:#c77800}
+@media (prefers-color-scheme:dark){:root{--flag:#f0b44c}}
+.qzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin:10px 0 14px;max-width:560px}
+.qzgrid button{position:relative;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:4px 0;font:inherit;font-size:13px;cursor:pointer;font-variant-numeric:tabular-nums}
+.qzgrid button.dn{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.qzgrid button.cur{outline:2px solid var(--accent);outline-offset:1px;font-weight:700}
+.qzgrid button.fl::after{content:'';position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--flag)}
+.qzbtn[disabled]{opacity:.4;cursor:default}
+.qzconfirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft);font-size:14px}
+.qzconfirm[hidden]{display:none}
+.qx{position:relative}
+.flagbtn{position:absolute;top:10px;right:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:1px 12px;font:inherit;font-size:13px;cursor:pointer}
+.flagbtn.on{background:var(--flag);border-color:var(--flag);color:#fff}
+.opts.xq li{cursor:pointer;border-radius:6px}
+.opts.xq li:hover{background:var(--tag)}
+.opts.xq li.sel{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.qzintro{margin:18px 0;padding:16px 22px;border:1px solid var(--line);border-radius:12px;background:var(--panel);max-width:560px}
+.qzintro h2{margin-top:0}
+.qzintro li{margin:6px 0}
+.qzmeta{font-size:14px;color:var(--muted);margin:-8px 0 14px}
+.rvtag{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;margin:0 6px 4px 0;background:var(--tag);color:var(--muted)}
+.rvtag.fl{color:var(--flag)}
+.qzrest summary{cursor:pointer;margin:18px 0 12px;color:var(--muted)}
 .score{font-size:15px;color:var(--muted);margin:18px 0}
 .score b{font-size:32px;color:var(--ink);margin:0 4px;font-variant-numeric:tabular-nums}
 .ansbtn{margin-top:10px;border:1px solid var(--accent);background:none;color:var(--accent);border-radius:999px;padding:2px 14px;font:inherit;font-size:13px;cursor:pointer}
@@ -131,6 +154,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:22px 0 4px}
 .headline .lab{font-size:18px;color:var(--ink);font-weight:600}   /* smaller than the number (user 11:46) */
 .stats{display:flex;gap:28px;flex-wrap:wrap;margin:20px 0}
 .stats div{font-size:13px;color:var(--muted)}
+.stats.c{justify-content:center;text-align:center}   /* home: centered (user 2026-12-07) */
 .stats b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
 .ttabs{margin:24px 0 14px}
 .tslides{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;transition:height .2s}
@@ -368,7 +392,7 @@ function home(){
   ${trendsHTML()}
   <hr class="sep">
   <div class="filter">${filterHTML()}</div>
-  <div class="stats"><div><b>${fmt(P.length)}</b>份試卷</div><div><b>${fmt(E)}</b>申論題</div><div><b>${fmt(M)}</b>測驗題</div></div>
+  <div class="stats c"><div><b>${fmt(P.length)}</b>份試卷</div><div><b>${fmt(E)}</b>申論題</div><div><b>${fmt(M)}</b>測驗題</div></div>
   <h2>考試熱門重點</h2>
   <div class="cards">`;
   for (const s of D.subjects){
@@ -477,43 +501,91 @@ function hotTable(){
   }
   return h + '</tbody></table></div>';
 }
-/* ---------- random quiz: 15 answered MC questions from this subject or item, under the filters (user 2026-12-05 02:25) ---------- */
-const QN = 15;   // user 2026-12-05 02:56 (was 10)
-let QZ = null;   // {key, list, i, right, wrong, picked}
-const answered = x => (D.ans||{})[x.src] && keep(x);
+/* ---------- random quiz = mock exam (user 2026-12-07): 40 answered MC from the whole subject (no filters), 50 min, answers can be changed until submit;
+   state in sessionStorage so a reload resumes; QZ = null means the intro page ---------- */
+const QN = 40, QMIN = 50;
+let QZ = null, QT = 0;   // QZ: {sid, stage:'run'|'done', list:[src], ans:{i:key}, flag:{i:1}, i, end, sub, auto}
+const answered = x => (D.ans||{})[x.src];
 function quizPool(){
-  const n = D.items.find(x => x.name===S.name);
-  const xs = n ? n.mcs : D.items.flatMap(x => x.mcs);
-  const seen = new Set(); return xs.filter(x => answered(x) && !seen.has(x.src) && seen.add(x.src));
+  const seen = new Set();
+  return D.items.flatMap(x => x.mcs).filter(x => answered(x) && !seen.has(x.src) && seen.add(x.src));
 }
-const quizKey = () => [S.name, [...S.f].join(), [...S.y].sort().join()].join('|');
+const QKEY = () => 'swqz:' + D.cur;
+const qzSave = () => { try { sessionStorage.setItem(QKEY(), JSON.stringify(QZ)); } catch(e){} };
+const qzClear = () => { QZ = null; try { sessionStorage.removeItem(QKEY()); } catch(e){} };
+function qzLoad(){
+  if (QZ) return;
+  try { const s = sessionStorage.getItem(QKEY()); if (s) QZ = JSON.parse(s); } catch(e){ QZ = null; }
+}
+const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+const qzLeft = () => Math.max(0, Math.ceil((QZ.end - Date.now()) / 1000));
 function quizBtn(k){
-  return k ? `<div class="qzrow"><button class="qzbtn" data-qz="1">隨機出題</button><span>從${S.name ? '本項' : '本科'} ${fmt(k)} 題抽選 ${Math.min(QN, k)} 題</span></div>` : '';
+  if (!k) return '';
+  qzLoad();
+  const going = QZ && QZ.sid === D.cur && QZ.stage === 'run';
+  return `<div class="qzrow"><button class="qzbtn" data-qz="1">隨機出題</button>${going ? '<button class="qzbtn ghost" data-qresume="1">繼續上次測驗</button>' : ''}</div>`;
+}
+function qx(x, i, pick, flag){   // one question card in the exam: options are selectable, nothing is marked until submit
+  return `<div class="q qx">${x.src ? `<span class="src ${x.t}">${esc(x.src)}</span>` : ''}<button class="flagbtn${flag ? ' on' : ''}" data-qflag="1">${flag ? '⚑ 已標記' : '⚑ 標記'}</button>`
+    + `<div class="stem"><b>${i}.</b>${esc(x.q)}</div><ul class="opts xq">`
+    + x.opts.map(o => `<li data-k="${esc(o[0])}"${o[0] === pick ? ' class="sel"' : ''}>${esc(o)}</li>`).join('') + '</ul></div>';
+}
+const qzGrid = () => QZ.list.map((s, k) => `<button data-qgo="${k}" class="${k === QZ.i ? 'cur ' : ''}${QZ.ans[k] ? 'dn ' : ''}${QZ.flag[k] ? 'fl' : ''}">${k + 1}</button>`).join('');
+function qzRefresh(){   // after a pick or a flag: update in place, no re-render (keeps the scroll position)
+  const k = QZ.i;
+  content.querySelectorAll('.opts.xq li').forEach(li => li.classList.toggle('sel', li.dataset.k === QZ.ans[k]));
+  const g = $('qzgrid'); if (g) g.innerHTML = qzGrid();
+  const d = $('qzdone'); if (d) d.textContent = `已答 ${Object.keys(QZ.ans).length} / ${QZ.list.length}`;
+  const f = content.querySelector('.flagbtn'); if (f){ f.classList.toggle('on', !!QZ.flag[k]); f.textContent = QZ.flag[k] ? '⚑ 已標記' : '⚑ 標記'; }
+}
+function qzSubmit(auto){
+  QZ.stage = 'done'; QZ.sub = Math.min(Date.now(), QZ.end); QZ.auto = !!auto; qzSave(); quiz();
 }
 function quiz(){
-  if (!QZ || QZ.key !== quizKey()){
-    const p = quizPool();
-    for (let i = p.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
-    QZ = {key: quizKey(), list: p.slice(0, QN), i: 0, right: 0, wrong: [], picked: false};
+  clearInterval(QT); qzLoad();
+  const pool = quizPool(), byS = new Map(pool.map(x => [x.src, x]));
+  if (QZ && (QZ.sid !== D.cur || !QZ.list || QZ.list.some(s => !byS.has(s)))) qzClear();   // stale or from another build
+  let h = `<div class="title">隨機測驗</div><div class="meta">${esc(D.name)}</div>`;
+  document.title = '隨機測驗｜' + D.name;
+  if (!pool.length){ content.innerHTML = h + '<p class="none">（本科目沒有可出題的測驗題）</p>'; main.scrollTop = 0; return; }
+  if (!QZ){   // intro page: the exam starts (and the clock runs) only after the button
+    const N = Math.min(QN, pool.length);
+    h += `<div class="qzintro"><h2>測驗說明</h2><ol><li>自本科目隨機抽取${N}題測驗題</li><li>限時${QMIN}分鐘，逾時將自動送出</li><li>作答期間可以修改答案，提交後自動顯示結果</li></ol>`
+      + '<div class="qzbar"><button class="qzbtn" data-qstart="1">開始作答</button><button class="qzbtn ghost" data-qexit="1">返回</button></div></div>';
+    content.innerHTML = h; main.scrollTop = 0; return;
   }
-  const scope = S.name ? nm(S.name) : esc(D.name), N = QZ.list.length;
-  let h = `<div class="title">隨機出題${filtLabel()}</div><div class="meta">${scope}${S.f.size ? '・' + esc(SRCNAME[[...S.f][0]]) : ''}</div>`;
-  if (!N){ h += '<p class="none">（篩選條件下沒有可出題的測驗題）</p>'; }
-  else if (QZ.i < N){
-    h += `<div class="qzhead"><span>第 ${QZ.i + 1} / ${N} 題</span><span>答對 ${QZ.right} 題</span></div><div class="qzprog"><i style="width:${QZ.i / N * 100}%"></i></div>`;
-    // 下一題 always shown; 再來一次 only after this question is answered; both above the question so nothing moves when the answer opens
-    h += `<div class="qzbar"><button class="qzbtn" data-qnext="1">${QZ.i + 1 < N ? '下一題 ›' : '看結果'}</button><button class="qzbtn" data-qz="1" ${QZ.picked ? '' : 'hidden'}>再來一次</button></div>`;
-    h += q(QZ.list[QZ.i], QZ.i + 1, true, true);
-  } else {
-    h += `<div class="score">答對<b>${QZ.right}</b>/ ${N} 題</div><div class="qzbar"><button class="qzbtn" data-qz="1">再來一次</button></div>`;
-    if (QZ.wrong.length){
-      h += '<h2>答錯的題目</h2>' + QZ.wrong.map(([x, k]) => q(x, QZ.list.indexOf(x) + 1, true, true)).join('');
-    }
+  const N = QZ.list.length;
+  if (QZ.stage === 'run'){
+    if (qzLeft() <= 0){ qzSubmit(true); return; }
+    const i = QZ.i, x = byS.get(QZ.list[i]);
+    h += `<div class="qzhead"><span>第 ${i + 1} / ${N} 題</span><span class="qztimer${qzLeft() <= 300 ? ' low' : ''}" id="qztimer">${mmss(qzLeft())}</span><span id="qzdone">已答 ${Object.keys(QZ.ans).length} / ${N}</span></div>`;
+    h += `<div class="qzgrid" id="qzgrid">${qzGrid()}</div>`;
+    h += `<div class="qzbar"><button class="qzbtn ghost" data-qgo="${i - 1}" ${i ? '' : 'disabled'}>‹ 上一題</button>`
+      + (i + 1 < N ? `<button class="qzbtn" data-qgo="${i + 1}">下一題 ›</button>` : '<button class="qzbtn" data-qsubmit="1">提交</button>') + '</div>';   // 提交 only on the last question
+    h += '<div class="qzconfirm" id="qzconfirm" hidden></div>' + qx(x, i + 1, QZ.ans[i], QZ.flag[i]);
+    content.innerHTML = h; main.scrollTop = 0;
+    QT = setInterval(() => {
+      if (!QZ || QZ.stage !== 'run' || !S.qz){ clearInterval(QT); return; }
+      const l = qzLeft(); if (l <= 0){ qzSubmit(true); return; }
+      const t = $('qztimer'); if (t){ t.textContent = mmss(l); t.classList.toggle('low', l <= 300); }   // red for the last 5 minutes
+    }, 1000);
+    return;
   }
+  // result
+  const rows = QZ.list.map((s, k) => { const ks = ansKeys(D.ans[s]), pk = QZ.ans[k];
+    return {k, x: byS.get(s), blank: !pk, ok: !ks.length || (!!pk && ks.includes(pk))}; });   // 一律給分 counts as right
+  const right = rows.filter(r => r.ok).length, blank = rows.filter(r => r.blank).length;
+  const used = Math.round((QZ.sub - (QZ.end - QMIN * 60000)) / 1000);
+  const rv = r => `<div data-ri="${r.k}">${r.blank ? '<span class="rvtag">未作答</span>' : ''}${QZ.flag[r.k] ? '<span class="rvtag fl">⚑ 已標記</span>' : ''}${q(r.x, r.k + 1, true, true)}</div>`;
+  const wrong = rows.filter(r => !r.ok), flagged = rows.filter(r => r.ok && QZ.flag[r.k]), rest = rows.filter(r => r.ok && !QZ.flag[r.k]);
+  h += `<div class="score">答對<b>${right}</b>/ ${N} 題</div><div class="qzmeta">未作答 ${blank} 題・用時 ${mmss(used)}${QZ.auto ? '（時間到，已自動送出）' : ''}</div>`
+    + '<div class="qzbar"><button class="qzbtn" data-qz="1">再來一次</button><button class="qzbtn ghost" data-qexit="1">返回</button></div>';
+  if (wrong.length) h += `<h2>答錯與未作答的題目（${wrong.length}）</h2>` + wrong.map(rv).join('');
+  if (flagged.length) h += `<h2>已標記的題目（${flagged.length}）</h2>` + flagged.map(rv).join('');
+  if (rest.length) h += `<details class="qzrest"><summary>其餘答對的題目（${rest.length}）</summary>` + rest.map(rv).join('') + '</details>';
   content.innerHTML = h; main.scrollTop = 0;
-  if (QZ.i >= N) content.querySelectorAll('.q').forEach((qd, j) => {   // wrong answers: show the pick and the right option
-    const k = QZ.wrong[j][1]; mark(qd, [...qd.querySelectorAll('.opts li')].find(li => li.dataset.k===k)); });
-  document.title = '隨機出題｜' + D.name;
+  content.querySelectorAll('[data-ri]').forEach(w => { const qd = w.querySelector('.q'), pk = QZ.ans[+w.dataset.ri];
+    mark(qd, pk ? [...qd.querySelectorAll('.opts li')].find(li => li.dataset.k === pk) : null); });   // show the pick and the right option
 }
 function subjectHome(){
   const Q = D.allq.filter(a=>keep({y:a[1], t:a[2]})), E = Q.filter(a=>a[3]).length;
@@ -531,7 +603,7 @@ function also(n){
   return '<p class="also">其他科目也考：' + parts.map(x=>`<a href="${pageLink(x.s.id, n.name)}">${esc(x.s.name)} ${fmt(x.k)} 題</a>`).join('、') + '</p>';
 }
 function show(){
-  readHash(); header();
+  clearInterval(QT); readHash(); header();
   const sf = $('sitefoot'), showFoot = HOME || ABOUT;   // footer band: 主頁 and 關於 only, not subject pages or the quiz (user 2026-12-07)
   sf.hidden = !showFoot; main.classList.toggle('hasfoot', showFoot);
   sf.textContent = 'Copyright © 2026 ' + D.title + ' Ace the exam';   // English name chosen by user 2026-12-07
@@ -540,14 +612,13 @@ function show(){
   if (EMPTY){ content.innerHTML = `<div class="title">${esc(D.name)}</div><div class="notice">${building()}</div>`; document.title = D.name + '｜' + D.title; return; }
   renderList();
   const n = D.items.find(x => x.name===S.name);
-  if (S.qz && (n || !S.name)){ quiz(); return; }
+  if (S.qz && !S.name){ quiz(); return; }
   if (!n){ subjectHome(); return; }
   const E = n.essays.filter(keep), M = n.mcs.filter(keep);
   const tab = S.tab || (M.length || !E.length ? 'mc' : 'e');   // 測驗題 first and default (user 2026-12-05 02:56)
   let h = `<div class="title">${nm(n.name)}${filtLabel()}</div><div class="meta">${esc(n.sec==='法規' ? '法規・'+n.label : n.label)}</div>${srcBar()}`;
   if (n.aliases.length) h += '<div class="aliases">' + n.aliases.map(a=>`<span>${nm(a)}</span>`).join('') + '</div>';
   h += also(n);
-  h += quizBtn(quizPool().length);
   h += `<div class="tabs"><button data-tab="mc" class="${tab==='mc'?'on':''}">測驗題<small>${fmt(M.length)}</small></button><button data-tab="e" class="${tab==='e'?'on':''}">申論題<small>${fmt(E.length)}</small></button></div>`;
   if (tab==='e'){
     h += E.length ? E.map((x,i)=>q(x,i+1,false)).join('') : '<p class="none">（無）</p>';
@@ -569,14 +640,27 @@ document.addEventListener('click', e => {
     return;
   }
   const li = e.target.closest('.opts.quiz:not(.done) li');
-  if (li){
-    const ok = mark(li.closest('.q'), li);
-    if (S.qz && QZ && !QZ.picked){ QZ.picked = true; if (ok) QZ.right++; else QZ.wrong.push([QZ.list[QZ.i], li.dataset.k]);
-      const rs = content.querySelector('.qzbar [data-qz]'); if (rs) rs.hidden = false; const hd = content.querySelector('.qzhead span:last-child'); if (hd) hd.textContent = `答對 ${QZ.right} 題`; }
-    return;
+  if (li){ mark(li.closest('.q'), li); return; }   // concept pages: tap an option to see the answer
+  if (S.qz && QZ && QZ.stage === 'run'){   // exam mode
+    const xo = e.target.closest('.opts.xq li');
+    if (xo){ const k = xo.dataset.k; if (QZ.ans[QZ.i] === k) delete QZ.ans[QZ.i]; else QZ.ans[QZ.i] = k; qzSave(); qzRefresh(); return; }
+    if (e.target.closest('[data-qflag]')){ if (QZ.flag[QZ.i]) delete QZ.flag[QZ.i]; else QZ.flag[QZ.i] = 1; qzSave(); qzRefresh(); return; }
+    const go1 = e.target.closest('[data-qgo]');
+    if (go1){ if (!go1.disabled){ QZ.i = +go1.dataset.qgo; qzSave(); quiz(); } return; }
+    if (e.target.closest('[data-qsubmit]')){
+      const n = QZ.list.length - Object.keys(QZ.ans).length, f = Object.keys(QZ.flag).length, c = $('qzconfirm');
+      c.innerHTML = `<span>${n ? `尚有 ${n} 題未作答` : '已全部作答'}${f ? `、${f} 題已標記` : ''}，確定提交？</span><button class="qzbtn" data-qyes="1">確定提交</button><button class="qzbtn ghost" data-qno="1">繼續作答</button>`;
+      c.hidden = false; return;
+    }
+    if (e.target.closest('[data-qyes]')){ qzSubmit(false); return; }
+    if (e.target.closest('[data-qno]')){ $('qzconfirm').hidden = true; return; }
   }
-  if (e.target.closest('[data-qnext]')){ QZ.i++; QZ.picked = false; quiz(); return; }
-  if (e.target.closest('[data-qz]')){ QZ = null; if (S.qz) quiz(); else go({qz:1}); return; }
+  if (e.target.closest('[data-qstart]')){
+    const p = quizPool(); for (let i = p.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+    QZ = {sid: D.cur, stage: 'run', list: p.slice(0, QN).map(x => x.src), ans: {}, flag: {}, i: 0, end: Date.now() + QMIN * 60000}; qzSave(); quiz(); return;
+  }
+  if (e.target.closest('[data-qresume]')){ go({qz:1}); return; }
+  if (e.target.closest('[data-qz]')){ qzClear(); if (S.qz) quiz(); else go({qz:1}); return; }
   if (e.target.closest('[data-qexit]')){ go({qz:0}); return; }
   const b = e.target.closest('#srcBtns button, #yearBtns button');
   if (b){
