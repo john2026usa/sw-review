@@ -78,13 +78,12 @@ SITE_NAME = {'婦女與家庭暴力社會工作': '婦女社會工作', '精神�
 # (user 2026-12-04 21:25). Written from the data on 2026-12-04 (115 has only part of the year); review when much new data comes in.
 SUBJECT_INTRO = {   # paragraphs split by a blank line (\n\n); 社工實務 (21:36) and 社會工作概論 (21:57) written by the user; the others by Claude in the same register, each opening differently
     'practice': '本科收錄社會工作直接服務與社會工作實務的試題，為社工師與公職社工師重要科目。題目聚焦於案例、三大工作方法及倫理與價值，並結合社會安全網及長照十年計畫等政策。社區工作與個案工作一直是本科的熱門。近年來，出題方向有朝整合跨領域與個案管理，更強調社工如何在服務場域將理論應用於工作環境。',
-    'policy':   '社會福利政策與立法是社工師、公職社工師與社會行政都會考的科目，政策與法規兩類題目都收在這裡。政策題圍繞福利國家理論、福利輸送與社會安全制度；法規題占多數，以社會救助法、兒少權法、老人福利法、身權法與家暴法最常見。近年來，國民年金、長照十年計畫與志願服務的題目逐漸增加。',
-    'sw':       ('社會工作概論是社會行政類科的基礎科目，由於社會行政不考直接服務，因此本科在社會行政的考試中會出現不少直接服務工作方法的題目。概論側重於社工發展史、價值與倫理、工作理論，以及兒童及青少年、醫務、心理衛生等實施領域。倫理守則與倫理兩難更是必考題；近年來，保密與隱私、災難社會工作的題目有增加的趨勢。'
-                 '\n\n社工發展史在每年的概論測驗題中佔有3至4題，然該章節經常被考生忽略。編者想提醒讀者熟悉歷史對後續學習政策及法規尤為重要，社工專業源於英國，從工業革命起帶來的貧窮問題，教會如何在地方扮演救濟角色，以及政府如何透過法律政策影響民生等，對於社工發展的影響舉足輕重。另可配合學習政策法規的發展史，若概論是說明由下到上如何改善民生，那政策便探討由上到下如何左右國家資源分配。'),   # written by the user (2026-12-04 21:57)
-    'hbse':     '人類行為與社會環境主要出現在社工師考試，從生命週期的角度理解人的發展。嬰幼兒、兒童、青少年、成年到老年，各階段的發展任務與常見議題是出題重點，其中兒童期與老年期的題目最多；Erikson、Piaget、Kohlberg 與生態系統觀點則是常用的理論架構。近年來，家庭生命週期的題目略有增加。',
+    'policy':   '本科為核心考科之一，亦為社工師、公職社工師與社會行政重要科目，政策與法規兩類題目都收錄於此，部分考試科目名稱為社會政策及社會立法。政策題圍繞福利國家理論、福利輸送與社會安全制度；法規題占多數，以社會救助法、兒少權法、老人福利法、身權法與家暴法最常見。',
+    'sw':       '社會工作概論是社會行政類科的基礎科目，由於社會行政不考直接服務，因此本科在社會行政的考試中會出現不少直接服務工作方法的題目。概論側重於社工發展史、價值與倫理、工作理論，以及兒童及青少年、醫務、心理衛生等實施領域。倫理守則、倫理兩難與私隱議題更是必考。近年來，災難社會工作的題目有增加的趨勢。',
+    'hbse':     '本科主要出現在社工師考試，從生命週期的角度理解人的發展。嬰幼兒、兒童、青少年、成年到老年，各階段的發展任務與常見議題是出題重點，其中兒童期與老年期的題目最多；Erikson、Piaget、Kohlberg 與生態系統觀點則是常用的理論架構。',
 }
 NO_LAW_PAGES = {'practice'}   # no 法規 groups on these pages; their questions are classified by practice concepts (user 2026-12-03 23:11)
-NO_SRC = {sid: ['pub'] for sid in ('sw', 'hbse', 'research')}   # 題目來源 buttons hidden per page: 公職社工師 does not test these subjects (user 2026-12-04 00:19)
+NO_SRC = {**{sid: ['pub'] for sid in ('sw', 'hbse', 'research')}, 'hbse': ['pub', 'adm']}   # hbse also hides 社會行政 (user 2026-12-07);   # 題目來源 buttons hidden per page: 公職社工師 does not test these subjects (user 2026-12-04 00:19)
 LAW_GROUPS = ['國際公約', '國內法律']
 CAT_LABEL = {}   # (page id, 類別) -> group name shown on that page; empty = show 類別 as is
 TOP_N = 8   # items per list on the overview cards and in the overview table (user 2026-12-02 22:13)
