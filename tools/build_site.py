@@ -62,6 +62,8 @@ PAGE_CAT_ORDER = {
 }
 UNCLASSIFIED = '未分類'   # every question of a page that is in no concept or law note (user 2026-12-04 01:20)
 THEME_ORDER = ['社會安全網', '長照十年計畫', '少子女化對策計畫']   # 主題: fixed order, shown on every page even at 0 (user 2026-12-03 23:19); 少子女化對策計畫 third (user 2026-12-04 22:59)
+HIDE_THEMES = {'sw': ['少子女化對策計畫'], 'hbse': THEME_ORDER}   # 主題 not shown on these pages (user 2026-12-11 00:32); a question
+# of such a page that is only in hidden 主題 notes shows under 未分類, so nothing disappears
 FIXED_ORDER = THEME_ORDER + ['嬰幼兒期', '兒童期', '青少年期', '成年期', '老年期']   # items listed in this order inside their group, not by count; 生命週期發展 by age (user 2026-12-04 02:09)
 # Three social-work methods (user 2026-12-04 11:46). Obsidian keeps fine notes (團體工作 and 社區工作 are overview notes, their
 # sub-notes in RESIDUAL_OF). SPLIT_PAGES show each method as its own group (overview note shown as ○○總論, first in the group);
@@ -247,6 +249,11 @@ def main():
             it['aliases'] = [it['name']] + it['aliases']; it['name'] = SITE_NAME[it['name']]
     for it in items:   # 主題 notes form their own menu section, listed without a group
         if it['cat'] == '主題': it['sec'] = '主題'
+    for it in items:   # HIDE_THEMES: drop the hidden pages' questions from 主題 items (counts and links too)
+        if it['sec'] == '主題':
+            hide = {sid for sid, names in HIDE_THEMES.items() if it['name'] in names}
+            it['essays'] = [x for x in it['essays'] if x['s'] not in hide]
+            it['mcs'] = [x for x in it['mcs'] if x['s'] not in hide]
     for g in LAW_GROUPS:
         items += [parse_note(p, folder_of, '法規', g) for p in glob.glob(os.path.join(LAWS, g, '*.md'))]   # menu section 法規 (same length as 概念)
     for it in items:   # drop law-note questions of NO_LAW_PAGES subjects (pages and overview counts)
@@ -280,6 +287,7 @@ def main():
         page_items = []
         for it in (split_items if sid in SPLIT_PAGES else merge_items):
             E = [x for x in it['essays'] if x['s'] == sid]; M = [x for x in it['mcs'] if x['s'] == sid]
+            if it['cat'] == '主題' and it['name'] in HIDE_THEMES.get(sid, []): continue
             if not E and not M and it['cat'] != '主題': continue   # 主題 items always listed
             other = {k: v for k, v in meta(it).items() if k != sid and k and (it['name'] not in method_names or same_mode(k, sid))}   # method items link only to pages with the same name
             page_items.append({'name': it['name'], 'cat': it['cat'], 'label': CAT_LABEL.get((sid, it['cat']), it['cat']),
