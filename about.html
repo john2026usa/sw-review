@@ -289,7 +289,7 @@ gtag('config', 'G-WNYNTFESS9');
 <main id="main"><div class="wrap" id="content"></div><footer class="sitefoot" id="sitefoot" hidden></footer></main>
 </div>
 <script>
-const D = {"title":"社工登科","beta":true,"subjects":[{"id":"practice","name":"社工實務與直接服務","has":true},{"id":"policy","name":"社福政策及法規","has":true},{"id":"sw","name":"社會工作概論","has":true},{"id":"hbse","name":"人類行為與社會環境","has":true},{"id":"research","name":"研究方法","has":false}],"years":[115,114,113,112],"updated":"08-12-2026","kind":"about","updates":{"news":[{"t":"2026-12-05T03:07:00-05:00","type":"功能","text":"新增隨機測驗功能"},{"t":"2026-12-04T13:37:00-05:00","type":"功能","text":"新增政策動向及修法動向"}],"plan":["加入研究法科目","加入社會學科目","新增108–111年試卷"]}};
+const D = {"title":"社工登科","beta":true,"subjects":[{"id":"practice","name":"社工實務與直接服務","has":true},{"id":"policy","name":"社福政策及法規","has":true},{"id":"sw","name":"社會工作概論","has":true},{"id":"hbse","name":"人類行為與社會環境","has":true},{"id":"research","name":"研究方法","has":false}],"years":[115,114,113,112],"updated":"10-12-2026","kind":"about","updates":{"news":[{"t":"2026-12-05T03:07:00-05:00","type":"功能","text":"新增隨機測驗功能"},{"t":"2026-12-04T13:37:00-05:00","type":"功能","text":"新增政策動向及修法動向"}],"plan":["加入研究法科目","加入社會學科目","新增108–111年試卷"]}};
 const PER_PAGE = 12;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // display only: a space between Chinese and Latin letters in names and aliases (not in exam text, not next to digits; user 2026-12-02 22:38)
@@ -418,7 +418,7 @@ const COPYRIGHT = [
   '社會趨勢區塊引用之新聞報導與政策文件，其著作權屬原作者或原發布單位；本網僅以摘要方式整理並註明出處，如需完整內容，請至原出處閱讀。',
   '歡迎個人進行非商業學習及研究使用，並請註明出處「社工登科」。未經書面同意，請勿將本網整理之筆記、分類與統計內容大量重製、轉載、販售或用於商業用途。',
 ];
-const DISCLAIMER = '社工登科為個人建置之考試複習資源，與考選部、考試院及任何政府機關無隸屬或合作關係。本網已盡力校對，但試題轉檔、解答、歸類、法規與統計仍可能有疏漏或過時，正式應考請以考選部公告之試題、答案與現行法規為準。法規及政策內容有更新日期限制，修法後請以全國法規資料庫公布之最新條文為準。本網連結之外部網站，內容由該網站負責，本網不負擔任何責任。本網為測試版（beta），內容與功能可能隨時調整、暫停或終止，恕不另行通知。';
+const DISCLAIMER = '社工登科為個人建置的考試複習資源，與任何單位無隸屬或合作關係。本網已盡力校對，但試題轉檔、解答、歸類、法規與統計仍可能有疏漏或過時，正式應考請以考選部公告的試題、答案與現行法規為準。本網連結之外部網站，內容由該網站負責，本網不負擔任何責任。本網內容與功能可能隨時調整、暫停或終止，不另行通知。';   // user's wording (2026-12-10 23:01), copy exactly
 function aboutPage(){   // order (user 2026-12-07): 更新／排期 → 關於本網 → 常見問題 → 查詢及建議 → 支持本網 → 隱私聲明 → 版權聲明 → 免責聲明; no page title
   content.innerHTML = `<div class="home">${updatesHTML()}
   <h2>關於本網</h2><div class="about"><p>社工登科為開源題庫專案，自考選部網站考畢試題查詢平台收錄考試類科包括但不限於社工師、公職社工師與社會行政的題目，亦會收錄其他考試如軍職轉任、司法家事調查官或觀護人等。考試題目按概念分類，打破考試等級、年度及領域的區別，幫助考生掌握不同的出題方式。</p></div>

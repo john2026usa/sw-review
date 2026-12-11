@@ -68,7 +68,7 @@ FIXED_ORDER = THEME_ORDER + ['嬰幼兒期', '兒童期', '青少年期', '成�
 # other pages show one group 社會工作方法 with one merged item per method (overview ∪ sub-notes, no duplicates).
 # So 團體工作 (merged page) and 團體工作總論 (split page) have different counts on purpose.
 METHOD_CAT = '社會工作方法'
-METHOD_GROUPS = {'個案工作': ['個案工作', '個案管理'], **{p: [p] + k for p, k in RESIDUAL_OF.items()}}
+METHOD_GROUPS = {'個案工作': ['個案工作', '個案管理'] + RESIDUAL_OF.get('個案工作', []), **{p: [p] + k for p, k in RESIDUAL_OF.items() if p != '個案工作'}}   # 個案工作 is also an overview note (2026-12-10)
 SPLIT_PAGES = {'practice', 'sw'}   # 社工實務與直接服務, 社會工作概論: most method questions (2026-12-04: about 150 each)
 OVERVIEW = '總論'
 FIXED_ORDER += ['個案工作'] + [p + OVERVIEW for p in RESIDUAL_OF]   # overview first inside its group
