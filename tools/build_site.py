@@ -303,6 +303,37 @@ def practice_menu(items):
         result.append(row)
     return result, redirects
 
+def policy_menu(items):
+    # Pool within categories only.
+    from new_concepts import POLICY_LABELS, POLICY_MIN, POLICY_THEMES, policy_category
+    bins, redirects = {}, {}
+    for it in items:
+        old = it['name']
+        name = POLICY_LABELS.get(old, old)
+        cat = policy_category(old, it['cat'])
+        item = dict(it, cat=cat, label=cat)
+        if old in POLICY_THEMES:
+            item['sec'] = '主題'
+        elif it['sec']=='概念' and old!=UNCLASSIFIED:
+            if len({q['src'] for key in ('essays','mcs') for q in it[key]}) < POLICY_MIN:
+                name = '其他' + cat
+        bins.setdefault(name, []).append(item)
+        if old!=name:
+            redirects[old] = name
+    result = []
+    for name, group in bins.items():
+        row = dict(group[0], name=name)
+        if name!=group[0]['name'] or len(group)>1:
+            row['aliases'] = list(dict.fromkeys(a for it in group for a in [it['name'],*it['aliases']] if a!=name))
+            row['other'] = {}
+        if name.startswith('其他'):
+            row['noRank'] = True
+            for key in ('essays','mcs'):
+                questions = {q['src']:q for it in group for q in it[key]}
+                row[key] = sorted(questions.values(), key=lambda q:(-q['y'], q['src']))
+        result.append(row)
+    return result, redirects
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else REPO
     if out.endswith('.html'): out = os.path.dirname(out)
@@ -386,6 +417,8 @@ def main():
             page_items.append({'name': UNCLASSIFIED, 'cat': UNCLASSIFIED, 'label': UNCLASSIFIED, 'sec': '概念', 'aliases': [], 'other': {},
                                'essays': [{k: x[k] for k in ('q', 'src', 't', 'y')} for x in e],
                                'mcs': [{k: x[k] for k in ('q', 'src', 't', 'y', 'opts')} for x in m]})
+        if sid=='policy':
+            page_items, redirects = policy_menu(page_items)
         if sid=='practice':
             page_items, redirects = practice_menu(page_items)
         if sid=='practice' and '成年期' not in {n['name'] for n in page_items} and any(n['name']=='家庭社會工作' for n in page_items):
@@ -412,14 +445,25 @@ def main():
         for n in page_items: size.setdefault(n['cat'], set()).update((x['src'], 'opts' in x) for x in n['essays'] + n['mcs'])
         body_cats = sorted((c for c in size if c not in ('主題', UNCLASSIFIED) and c not in LAW_GROUPS), key=lambda c: (-len(size[c]), c))
         order = ['主題'] + body_cats + [UNCLASSIFIED] + LAW_GROUPS
+        fixed = FIXED_ORDER
+        if sid=='policy':
+            from new_concepts import POLICY_ORDER, POLICY_THEMES, POLICY_LABELS
+            order = POLICY_ORDER[:-2] + [UNCLASSIFIED] + POLICY_ORDER[-2:]
+            fixed = [POLICY_LABELS.get(n,n) for n in POLICY_THEMES]
         page_items.sort(key=lambda n: (order.index(n['cat']) if n['cat'] in order else 99,
-                                       FIXED_ORDER.index(n['name']) if n['name'] in FIXED_ORDER else 99,
+                                       fixed.index(n['name']) if n['name'] in fixed else (100 if n.get('noRank') else 99),
                                        -(len(n['essays']) + len(n['mcs'])), n['name']))
         cats = [c for c in order if any(n['cat'] == c for n in page_items)] + \
                sorted({n['cat'] for n in page_items} - set(order))
         data = dict(common, kind='subject', cur=sid, name=sname, cats=cats, items=page_items, hide=NO_SRC.get(sid, []), intro=SUBJECT_INTRO.get(sid, ''),
                     allq=[q for q in allq if q[0] == sid],
                     ans={x['src']: ANS[x['src']] for n in page_items for x in n['mcs'] if x['src'] in ANS})
+        if sid=='policy':
+            data['redirects']=redirects
+            expected = {tag(q)[1:-1] for q in byid[sid]}
+            shown = {q['src'] for it in page_items for q in it['essays']+it['mcs']}
+            if shown != expected or data['ans'] != {k:ANS[k] for k in expected if k in ANS}:
+                raise ValueError('policy menu changed question coverage or answers')
         if sid=='practice':
             data['redirects']=redirects
             from practice_audit import validate_site

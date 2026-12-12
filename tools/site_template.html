@@ -477,7 +477,7 @@ function renderList(){
   for (const c of D.cats){
     const items = D.items.filter(n => n.cat===c);
     if (!items.length) continue;
-    if (items[0].sec !== lastSec){ lastSec = items[0].sec; h += `<div class="sec">${esc(lastSec)}</div>`; }
+    if (items[0].sec !== lastSec){ lastSec = items[0].sec; h += `<div class="sec">${esc(D.cur==='policy' && lastSec==='主題' ? items[0].label : lastSec)}</div>`; }
     if (items[0].sec === '主題'){   // 主題: items listed directly, no group
       for (const n of items){ const k=count(n);   // 主題 items stay visible at 0 (greyed): no group to open (user 2026-12-02 22:54)
         h += `<a href="${hashOf({name:n.name, tab:'', p:1})}" class="${n.name===S.name?'active ':''}${k?'':'dim'}"><span>${nm(n.name)}</span><span class="n">${fmt(k)}</span></a>`; }
