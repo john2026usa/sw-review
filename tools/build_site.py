@@ -53,13 +53,6 @@ SUBJECTS = [
 # 類別 renamed and 主題 (formerly 國家政策) moved to its own menu section above 概念 (user 2026-12-02 22:13)
 from new_concepts import CAT_ORDER as _CO   # 類別 order is defined once, in the SW vault (2026-12-05)
 CAT_ORDER = _CO[:_CO.index('個案工作')] + ['社會工作方法'] + _CO[_CO.index('個案工作'):] + ['未分類']   # + the site's own groups
-# per-page concept order (user 2026-12-04 01:20, 01:27); 類別 not listed follow in CAT_ORDER order; 未分類 always last
-PAGE_CAT_ORDER = {
-    'practice': ['主題', '發展史', '社會工作理論', '社會學理論', '個案工作', '團體工作', '社區工作', '家庭社會工作', '社會工作行政', '角色', '價值與倫理', '領域'],   # 家庭社會工作 after the methods (user 2026-12-04 12:06); 社會工作行政 next (13:00)   # three methods as groups (user 2026-12-04 11:46)
-    'policy':   ['主題', '發展史', '政策理論', '福利輸送', '給付與財源', '社會安全制度', '社會救助與脫貧', '價值與倫理', '領域'],   # 給付與財源 added 2026-12-04 (user 02:28); 社會安全制度 (user 02:34); 社會救助與脫貧 (user 02:42)
-    'sw':       ['主題', '發展史', '社會學理論', '心理學理論', '社會工作理論', '個案工作', '團體工作', '社區工作', '家庭社會工作', '社會工作行政', '角色', '價值與倫理', '領域'],
-    'hbse':     ['主題', '社會學理論', '心理學理論', '社會工作理論', '生命週期發展', '家庭社會工作'],
-}
 UNCLASSIFIED = '未分類'   # every question of a page that is in no concept or law note (user 2026-12-04 01:20)
 THEME_ORDER = ['社會安全網', '長照十年計畫', '少子女化對策計畫']   # 主題: fixed order, shown on every page even at 0 (user 2026-12-03 23:19); 少子女化對策計畫 third (user 2026-12-04 22:59)
 HIDE_THEMES = {'sw': ['少子女化對策計畫'], 'hbse': THEME_ORDER}   # 主題 not shown on these pages (user 2026-12-11 00:32); a question
@@ -225,6 +218,89 @@ def load_answers():
     question PDF). Others get no 解答 button."""
     return {tag(q)[1:-1]: answer_raw(q) for _, qs in count_papers() for q in qs if answer_raw(q)}
 
+# Practice menu is a projection of the notes, not a change to their identities.
+PRACTICE_MIN = 5
+PRACTICE_NAMES = {
+    '社會工作定義與功能':'社會工作基礎',
+    '個案工作總論':'個案工作基礎', '處遇計畫與資源連結':'處遇計畫與契約',
+    '實施過程與接案':'個案工作歷程與接案', '預估與評估工具':'個案預估與評估工具',
+    '團體領導':'團體領導與帶領技巧', '多元文化觀點':'多元文化與文化能力',
+}
+PRACTICE_CATS = {
+    '角色':'社會工作基礎與發展史', '發展史':'社會工作基礎與發展史',
+    '社會工作理論':'社會工作與相關理論','社會學理論':'社會工作與相關理論',
+    '領域':'社會工作實務領域','社會救助與脫貧':'社會工作實務領域','福利輸送':'社會工作行政',
+}
+PRACTICE_POOLS = {
+    '心理社會與問題解決取向':['心理暨社會學派','問題解決學派','心理動力理論'],
+    '批判與後現代取向':['基變社會工作與反壓迫','女性主義','後現代觀點','社會建構主義','焦點解決取向'],
+    '認知與行為理論':['認知行為理論','行為制約'],
+    '家庭社會工作':['家庭生命週期','繼親與混合家庭'],
+    '倫理兩難與抉擇模式':['Loewenberg與Dolgoff倫理原則'],
+    '社會工作基礎':['社會工作定義與功能','社會工作專業化'],
+    '社會工作行政與管理':['社工督導','業務過失與責信','新公共管理與治理','非營利組織','民營化與契約委外','輸送體系與責信'],
+}
+PRACTICE_FALLBACK = {
+    '社會工作與相關理論':'其他社會工作與相關理論','社會工作實務領域':'其他實務領域',
+    '社區工作':'社區工作總論','個案工作':'個案工作基礎','團體工作':'團體工作總論',
+    '價值與倫理':'社會工作價值與倫理','家庭社會工作':'家庭社會工作',
+    '社會工作基礎與發展史':'社會工作基礎','社會工作行政':'社會工作行政與管理',
+}
+FIXED_ORDER.append('個案工作基礎')
+
+def practice_menu(items):
+    """Pool rare notes by distinct source before filtering. Return old bookmark targets too."""
+    pools = {s:n for n, members in PRACTICE_POOLS.items() for s in members}
+    def count(group):
+        return len({q['src'] for it in group for k in ('essays','mcs') for q in it[k]})
+    def category(it):
+        if it['name']=='業務過失與責信' and count([it]) < PRACTICE_MIN:
+            return '社會工作行政'
+        return PRACTICE_CATS.get(it['cat'],it['cat'])
+    bins = {}
+    for it in items:
+        name = it['name']
+        target = PRACTICE_NAMES.get(name,name)
+        if it['sec']=='概念' and name!=UNCLASSIFIED and count([it]) < PRACTICE_MIN:
+            target = pools.get(name,PRACTICE_FALLBACK.get(category(it),UNCLASSIFIED))
+        bins.setdefault(target,[]).append(it)
+    for name, group in list(bins.items()):
+        if name in THEME_ORDER or name==UNCLASSIFIED or count(group)>=PRACTICE_MIN:
+            continue
+        fallback = PRACTICE_FALLBACK.get(category(group[0]),UNCLASSIFIED)
+        if fallback!=name:
+            bins.setdefault(fallback,[]).extend(bins.pop(name))
+    # If even a combined group is too small, keep uncovered questions accessible.
+    overflow = []
+    for name, group in list(bins.items()):
+        if name not in THEME_ORDER and name!=UNCLASSIFIED and count(group)<PRACTICE_MIN:
+            overflow.extend(bins.pop(name))
+    covered = {q['src'] for name,grp in bins.items() if name!=UNCLASSIFIED
+               for it in grp for k in ('essays','mcs') for q in it[k]}
+    if overflow:
+        bins.setdefault(UNCLASSIFIED,[]).extend(overflow)
+    result, redirects = [], {}
+    for name, group in bins.items():
+        cat = UNCLASSIFIED if name==UNCLASSIFIED else category(group[0])
+        row = dict(group[0],name=name,cat=cat,label=cat)
+        row['aliases'] = list(dict.fromkeys(a for it in group for a in [it['name'],*it['aliases']] if a!=name))
+        if name==UNCLASSIFIED:
+            row['aliases']=[]
+        for k in ('essays','mcs'):
+            unique = {q['src']:q for it in group for q in it[k] if name!=UNCLASSIFIED or q['src'] not in covered}
+            row[k]=sorted(unique.values(),key=lambda q:-q['y'])
+        if not count([row]) and name not in THEME_ORDER:
+            continue
+        if name.startswith('其他'):
+            row['noRank']=True
+        if len(group)>1 or name!=group[0]['name']:
+            row['other']={}
+        for it in group:
+            if name!=it['name']:
+                redirects[it['name']]=name
+        result.append(row)
+    return result, redirects
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else REPO
     if out.endswith('.html'): out = os.path.dirname(out)
@@ -283,14 +359,8 @@ def main():
     split_items, merge_items = method_views(items)
     method_names = {it['name'] for it in split_items + merge_items if it['cat'] in METHOD_GROUPS or it['cat'] == METHOD_CAT}
     same_mode = lambda a, b: (a in SPLIT_PAGES) == (b in SPLIT_PAGES)
-    hitems = {}   # overview: each name counts only on the pages where that name is shown
-    for mode_items, split in ((split_items, True), (merge_items, False)):
-        for it in mode_items:
-            h = hitems.setdefault(it['name'], {'name': it['name'], 'sec': it['sec'], 'cnt': {}})
-            h['cnt'].update({k: v for k, v in meta(it).items() if (k in SPLIT_PAGES) == split})
-    home = dict(common, kind='home', allq=allq, papers=papers, items=list(hitems.values()), trends=read_trends(hitems))
-    write(out, 'index.html', TITLE, home)
-    write(out, 'about.html', '關於｜' + TITLE, dict(common, kind='about', updates=read_updates()))   # user 2026-12-05 11:29
+    pages = {}
+    hitems = {}
     report = []
     for sid, sname, folder in SUBJECTS:
         page_items = []
@@ -314,6 +384,19 @@ def main():
             page_items.append({'name': UNCLASSIFIED, 'cat': UNCLASSIFIED, 'label': UNCLASSIFIED, 'sec': '概念', 'aliases': [], 'other': {},
                                'essays': [{k: x[k] for k in ('q', 'src', 't', 'y')} for x in e],
                                'mcs': [{k: x[k] for k in ('q', 'src', 't', 'y', 'opts')} for x in m]})
+        if sid=='practice':
+            page_items, redirects = practice_menu(page_items)
+        if sid=='practice' and '成年期' not in {n['name'] for n in page_items} and any(n['name']=='家庭社會工作' for n in page_items):
+            # The only former 成年期 case asks for a family assessment.
+            redirects['成年期']='家庭社會工作'
+        # Preserve existing home statistics for the other subjects, including
+        # the fine-grained policy topics represented by 社會福利 on sw.html.
+        for it in page_items:
+            if it['name'] == UNCLASSIFIED or it.get('noRank'):
+                continue
+            counts = [[q['y'],q['t']] for q in it['essays']+it['mcs']]
+            if counts:
+                hitems.setdefault(it['name'],dict(name=it['name'],sec=it['sec'],cnt={}))['cnt'][sid]=counts
         if sid in MERGE_CATS:   # one plain group instead of the policy notes (社工概論 社會福利, user 2026-12-12 00:45)
             gname, gcats = MERGE_CATS[sid]
             grp = [n for n in page_items if n['cat'] in gcats]
@@ -335,9 +418,29 @@ def main():
         data = dict(common, kind='subject', cur=sid, name=sname, cats=cats, items=page_items, hide=NO_SRC.get(sid, []), intro=SUBJECT_INTRO.get(sid, ''),
                     allq=[q for q in allq if q[0] == sid],
                     ans={x['src']: ANS[x['src']] for n in page_items for x in n['mcs'] if x['src'] in ANS})
-        write(out, sid + '.html', sname + '｜' + TITLE, data)
+        if sid=='practice':
+            data['redirects']=redirects
+            from practice_audit import validate_site
+            validate_site(data)
+            sources = {x['src'] for it in page_items for x in it['mcs']+it['essays']}
+            if sources != {tag(q)[1:-1] for q in byid[sid]}:
+                raise ValueError('practice question coverage mismatch')
+            if data['ans']!={tag(q)[1:-1]:answer_raw(q) for q in byid[sid] if answer_raw(q)}:
+                raise ValueError('practice quiz answer mismatch')
+        if sid in MERGE_CATS:
+            data['redirects']={it['name']:gname for it in grp if it['name']!=gname}
+        pages[sid]=data
         report.append(f'{sid}.html: {len(page_items)} items, {sum(len(n["essays"]) for n in page_items)} essay + '
                       f'{sum(len(n["mcs"]) for n in page_items)} MC entries')
+    # Retain cross-subject links only when the target still exists.
+    visible = {sid:{it['name'] for it in data['items']} for sid,data in pages.items()}
+    for sid,data in pages.items():
+        for it in data['items']:
+            it['other'] = {k:v for k,v in it['other'].items() if it['name'] in visible.get(k,set())}
+        write(out,sid+'.html',data['name']+'｜'+TITLE,data)
+    home = dict(common, kind='home', allq=allq, papers=papers, items=list(hitems.values()), trends=read_trends(hitems))
+    write(out, 'index.html', TITLE, home)
+    write(out, 'about.html', '關於｜' + TITLE, dict(common, kind='about', updates=read_updates()))
     print(f'index.html: {len(allq)} questions, {len(papers)} papers, {len(items)} items; updated {updated}')
     print(f'answers: {len(ANS)} MC questions have a 解答 button')
     print('\n'.join(report))

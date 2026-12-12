@@ -320,6 +320,7 @@ function readHash(){
        y: new Set([...set('y', x=>/^\d+$/.test(x))].map(Number)),
        tab: qs.get('tab')==='mc' ? 'mc' : (qs.get('tab')==='e' ? 'e' : ''),
        p: Math.max(1, parseInt(qs.get('p'))||1), qz: qs.get('qz')==='1'};
+  if (D.redirects && Object.hasOwn(D.redirects,S.name)) S.name=D.redirects[S.name];
 }
 function hashOf(o, st0){
   const st = Object.assign({}, st0||S, o); const q = [];
@@ -534,7 +535,7 @@ function pager(page, pages, total){
 function hotTable(){
   const recent = [...D.years].sort((a,b)=>b-a).slice(0, 5);
   const years = S.y.size ? recent.filter(y=>S.y.has(y)) : recent;
-  const rowsOf = (secs, n) => D.items.filter(it=>secs.includes(it.sec) && it.cat!=='未分類').map(it=>{   // 未分類 is not a 考點
+  const rowsOf = (secs, n) => D.items.filter(it=>secs.includes(it.sec) && it.cat!=='未分類' && !it.noRank).map(it=>{   // 未分類 is not a 考點
       const xs = it.essays.concat(it.mcs).filter(keep);
       const per = years.map(y=>xs.filter(x=>x.y===y).length);
       return {it, per, tot: per.reduce((a,b)=>a+b, 0)}; })
