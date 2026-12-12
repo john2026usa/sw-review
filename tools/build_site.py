@@ -108,7 +108,9 @@ def parse_qs(essay_part, mc_part, folder_of):
         essays.append({'q': stem, 'src': src, 't': src_type(src), 'y': src_year(src), 's': folder_of(src)})
     for b in blocks(mc_part):
         lines = re.sub(r'^\*\*\d+\.\*\*\s*', '', b).split('\n')
-        oi = next((i for i, l in enumerate(lines) if re.match(r'^A\. ', l)), len(lines))
+        # A stem can start with an initial (e.g. A. Kadushin). The first
+        # option follows the source tag, never the start of the stem.
+        oi = next((i for i, l in enumerate(lines) if i and lines[i-1].rstrip().endswith('】') and re.match(r'^A\. ', l)), len(lines))
         stem, src = split_source('\n'.join(lines[:oi]).rstrip())
         opts = [l for l in lines[oi:] if re.match(r'^[A-D]\. ', l)]
         mcs.append({'q': stem, 'src': src, 't': src_type(src), 'y': src_year(src), 's': folder_of(src), 'opts': opts})
