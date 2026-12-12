@@ -55,9 +55,9 @@ from new_concepts import CAT_ORDER as _CO   # 類別 order is defined once, in t
 CAT_ORDER = _CO[:_CO.index('個案工作')] + ['社會工作方法'] + _CO[_CO.index('個案工作'):] + ['未分類']   # + the site's own groups
 # per-page concept order (user 2026-12-04 01:20, 01:27); 類別 not listed follow in CAT_ORDER order; 未分類 always last
 PAGE_CAT_ORDER = {
-    'practice': ['主題', '發展史', '社會工作理論', '社會學理論', '個案工作', '團體工作', '社區工作', '家庭社會工作', '社會工作行政', '價值與倫理', '領域'],   # 家庭社會工作 after the methods (user 2026-12-04 12:06); 社會工作行政 next (13:00)   # three methods as groups (user 2026-12-04 11:46)
+    'practice': ['主題', '發展史', '社會工作理論', '社會學理論', '個案工作', '團體工作', '社區工作', '家庭社會工作', '社會工作行政', '角色', '價值與倫理', '領域'],   # 家庭社會工作 after the methods (user 2026-12-04 12:06); 社會工作行政 next (13:00)   # three methods as groups (user 2026-12-04 11:46)
     'policy':   ['主題', '發展史', '政策理論', '福利輸送', '給付與財源', '社會安全制度', '社會救助與脫貧', '價值與倫理', '領域'],   # 給付與財源 added 2026-12-04 (user 02:28); 社會安全制度 (user 02:34); 社會救助與脫貧 (user 02:42)
-    'sw':       ['主題', '發展史', '社會學理論', '心理學理論', '社會工作理論', '個案工作', '團體工作', '社區工作', '家庭社會工作', '社會工作行政', '價值與倫理', '領域'],
+    'sw':       ['主題', '發展史', '社會學理論', '心理學理論', '社會工作理論', '個案工作', '團體工作', '社區工作', '家庭社會工作', '社會工作行政', '角色', '價值與倫理', '領域'],
     'hbse':     ['主題', '社會學理論', '心理學理論', '社會工作理論', '生命週期發展', '家庭社會工作'],
 }
 UNCLASSIFIED = '未分類'   # every question of a page that is in no concept or law note (user 2026-12-04 01:20)
