@@ -87,6 +87,7 @@ SUBJECT_INTRO = {   # paragraphs split by a blank line (\n\n); 社工實務 (21:
 NO_LAW_PAGES = {'practice'}   # no 法規 groups on these pages; their questions are classified by practice concepts (user 2026-12-03 23:11)
 NO_SRC = {**{sid: ['pub'] for sid in ('sw', 'hbse', 'research')}, 'hbse': ['pub', 'adm']}   # hbse also hides 社會行政 (user 2026-12-07);   # 題目來源 buttons hidden per page: 公職社工師 does not test these subjects (user 2026-12-04 00:19)
 LAW_GROUPS = ['國際公約', '國內法律']
+MERGE_CATS = {'sw': ('社會福利', {'福利輸送', '社會安全制度', '社會救助與脫貧'})}   # page -> (group, 類別 merged into it) (user 2026-12-12 00:45)
 CAT_LABEL = {}   # (page id, 類別) -> group name shown on that page; empty = show 類別 as is
 TOP_N = 8   # items per list on the overview cards and in the overview table (user 2026-12-02 22:13)
 
@@ -244,6 +245,14 @@ def main():
             byid.setdefault(qsid, []).append(q)
     folder_of = lambda src: tag2id.get('【' + src + '】', '')
     items = [parse_note(p, folder_of, '概念') for p in glob.glob(os.path.join(NOTES, '*.md'))]
+    # old or mixed subjects in the 政策及法規 folder (社會福利服務, 社會行政與社會工作): a question in a social-work 類別 note is
+    # shown on 社會工作概論, in a policy 類別 note on 社福政策及法規 (user 2026-12-12 00:45)
+    from new_concepts import SUBJECT_CATS, MIXED_SUBJECTS
+    _pol = set(SUBJECT_CATS['政策及法規'])
+    for it in items:
+        if it['cat'] in _pol: continue
+        for x in it['essays'] + it['mcs']:
+            if x['s'] == 'policy' and any(m in x['src'] for m in MIXED_SUBJECTS): x['s'] = 'sw'
     for it in items:   # SITE_NAME: short display name, full name kept as the first alias
         if it['name'] in SITE_NAME:
             it['aliases'] = [it['name']] + it['aliases']; it['name'] = SITE_NAME[it['name']]
@@ -305,8 +314,19 @@ def main():
             page_items.append({'name': UNCLASSIFIED, 'cat': UNCLASSIFIED, 'label': UNCLASSIFIED, 'sec': '概念', 'aliases': [], 'other': {},
                                'essays': [{k: x[k] for k in ('q', 'src', 't', 'y')} for x in e],
                                'mcs': [{k: x[k] for k in ('q', 'src', 't', 'y', 'opts')} for x in m]})
-        listed = PAGE_CAT_ORDER.get(sid, CAT_ORDER)
-        order = [c for c in listed if c != UNCLASSIFIED] + [c for c in CAT_ORDER if c not in listed and c != UNCLASSIFIED] + [UNCLASSIFIED] + LAW_GROUPS
+        if sid in MERGE_CATS:   # one plain group instead of the policy notes (社工概論 社會福利, user 2026-12-12 00:45)
+            gname, gcats = MERGE_CATS[sid]
+            grp = [n for n in page_items if n['cat'] in gcats]
+            if grp:
+                E = {x['src']: x for n in grp for x in n['essays']}; M = {x['src']: x for n in grp for x in n['mcs']}
+                page_items = [n for n in page_items if n['cat'] not in gcats]
+                page_items.append({'name': gname, 'cat': gname, 'label': gname, 'sec': '概念', 'aliases': [], 'other': {},
+                                   'essays': sorted(E.values(), key=lambda x: -x['y']), 'mcs': sorted(M.values(), key=lambda x: -x['y'])})
+        # 類別 order on a page: most questions first (user 2026-12-12 00:45); 主題 stays on top, 未分類 and laws last
+        size = {}
+        for n in page_items: size.setdefault(n['cat'], set()).update((x['src'], 'opts' in x) for x in n['essays'] + n['mcs'])
+        body_cats = sorted((c for c in size if c not in ('主題', UNCLASSIFIED) and c not in LAW_GROUPS), key=lambda c: (-len(size[c]), c))
+        order = ['主題'] + body_cats + [UNCLASSIFIED] + LAW_GROUPS
         page_items.sort(key=lambda n: (order.index(n['cat']) if n['cat'] in order else 99,
                                        FIXED_ORDER.index(n['name']) if n['name'] in FIXED_ORDER else 99,
                                        -(len(n['essays']) + len(n['mcs'])), n['name']))
